@@ -312,6 +312,9 @@
           <!-- Dynamic Calendar Grid (7 cells in week mode, 35~42 cells in month mode) -->
           <div id="calendar-grid" class="grid grid-cols-7 gap-y-1.5 gap-x-1"></div>
 
+          <!-- Current Month Holidays Strip -->
+          <div id="calendar-month-holidays" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+
           <!-- Auto Practice Percentile Footer (주간·월간 자동 상위 % 판정) -->
           <div class="pt-2.5 border-t border-zinc-100 flex items-center justify-between gap-2 text-[11px]">
             <span id="streak-headline" class="text-zinc-500 font-bold">최근 실천</span>
@@ -324,8 +327,9 @@
           <!-- Date Header + Progress + Filter Pills -->
           <div class="card p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span id="selected-date-label" class="text-sm font-extrabold text-zinc-900 truncate">12월 18일 (금) · 오늘</span>
+              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <span id="selected-date-label" class="text-sm font-extrabold text-zinc-900 truncate">12월 25일 (금) · 오늘</span>
+                <span id="selected-date-holiday-badge" class="hidden text-[10px] font-extrabold text-[#E11D48] bg-[#FFF1F2] border border-[#FECDD3] px-2 py-0.5 rounded-full shrink-0"></span>
                 <span id="selected-date-progress" class="text-[11px] font-extrabold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full shrink-0">0/0</span>
               </div>
               <div class="inline-flex rounded-full bg-zinc-100 p-0.5 shrink-0">
@@ -383,37 +387,85 @@
       <!-- TAB 2: 히스토리 (일일 일정 + 한 달 계획 완수 기록) -->
       <section id="tab-history" class="hidden space-y-3.5"></section>
 
-      <!-- TAB 3: 내 스펙 (위치 & 성장 확인) -->
+      <!-- TAB 3: 내 스펙 (2-Track 진단 & 성장 모멘텀) -->
       <section id="tab-forest" class="hidden space-y-4">
-        <div class="card linear-hero p-5 text-[#F7F8F8] space-y-4">
+        <!-- 3. 성장 모멘텀 (별도 UI 배지 · 진단 점수 미합산) -->
+        <div id="forest-momentum-card" class="card p-3.5 bg-[#FFF8E6] border-[#F5DC70] flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="forest-momentum-badge" class="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#3B197F] text-[#FFCE00] text-xs font-extrabold tracking-tight">🔥 0일 연속</span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold text-[#2D2C2B] truncate">성장 모멘텀 · 최근 7일 실천</div>
+              <div id="forest-momentum-sub" class="text-[10px] font-semibold text-[#6B6863] truncate">최근 7일 0일 실천 · 진단 점수 미합산</div>
+            </div>
+          </div>
+          <span class="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/90 text-[#8A5A00] border border-[#F5DC70]">별도 지표</span>
+        </div>
+
+        <!-- 1. Track 1: 커리어 스펙 (0~100점 · 3트랙 가중 평균) -->
+        <div class="card linear-hero p-5 text-[#F7F8F8] space-y-3.5">
           <div class="flex items-start justify-between gap-3">
-            <div>
+            <div class="min-w-0">
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold text-white/95">
-                <span id="forest-tier-name">GOLD</span>
+                <span class="text-[#FFCE00]">커리어 스펙</span>
+                <span class="opacity-60">·</span>
+                <span id="forest-tier-name">IRON</span>
                 <span class="opacity-60">·</span>
                 <span id="forest-growth-badge">첫 기록 대비 +0점</span>
               </div>
-              <div class="mt-2.5 flex items-baseline gap-2">
-                <span id="forest-top-pct" class="text-3xl font-extrabold tracking-tight">상위 24%</span>
-                <span id="forest-score" class="text-sm font-semibold text-white/75">74.5점</span>
+              <div class="mt-2.5 flex items-baseline gap-2 flex-wrap">
+                <span id="forest-score" class="text-3xl font-extrabold tracking-tight">0.0점</span>
+                <span id="forest-top-pct" class="text-xs font-bold text-[#FFCE00] bg-white/12 px-2 py-0.5 rounded-full">상위 99%</span>
               </div>
-              <div id="forest-live-practice" class="hidden mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#FFCE00]">
-                <i data-lucide="sparkles" class="w-3 h-3"></i>
-                <span id="forest-live-practice-text"></span>
+              <div id="forest-track-weights" class="mt-1.5 text-[11px] font-semibold text-white/80">학생·취준생 트랙 · 자격 30% · 어학 30% · 실적 30% · 소속 10%</div>
+              <div id="forest-antigaming-notice" class="hidden mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/12 text-[10px] font-bold text-[#FFCE00]">
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5 shrink-0"></i>
+                <span id="forest-antigaming-text"></span>
               </div>
             </div>
-            <button type="button" id="btn-open-share" class="w-10 h-10 rounded-2xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white tap-pop transition" aria-label="성장 카드 공유">
+            <button type="button" id="btn-open-share" class="w-10 h-10 rounded-2xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white tap-pop transition shrink-0" aria-label="성장 카드 공유">
               <i data-lucide="share-2" class="w-4 h-4"></i>
             </button>
           </div>
 
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <span id="forest-next-label" class="font-semibold text-white/85">PLATINUM까지</span>
-              <span id="forest-next-gap" class="font-bold text-[#FFCE00]">-3.5점 남음</span>
+              <span id="forest-next-label" class="font-semibold text-white/85">BRONZE 티어까지</span>
+              <span id="forest-next-gap" class="font-bold text-[#FFCE00]">-35.0점 남음</span>
             </div>
             <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
-              <div id="forest-next-bar" class="h-full bg-[#FFCE00] rounded-full transition-all duration-300" style="width: 50%"></div>
+              <div id="forest-next-bar" class="h-full bg-[#FFCE00] rounded-full transition-all duration-300" style="width: 6%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Track 2: 라이프 컨디션 (0~100점 · BMI 50% + 운동 습관 50%) -->
+        <div class="card p-4 space-y-3 bg-white border-[#E2DED9]">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-[#FFF4CC] text-[#8A5A00] flex items-center justify-center shrink-0">
+                <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-[#2D2C2B]">라이프 컨디션</div>
+                <div class="text-[10px] font-semibold text-[#6B6863]">체형(BMI) 50% + 운동 습관 50% 객관 루브릭</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div id="forest-life-score" class="text-xl font-extrabold text-[#2D2C2B]">0.0점</div>
+              <div id="forest-life-status" class="text-[10px] font-bold text-[#8A5A00]">관리 시작</div>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-[#F4EEEB] rounded-full overflow-hidden">
+            <div id="forest-life-bar" class="h-full bg-[#FFCE00] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="px-3 py-2 rounded-xl bg-[#FCFAF8] border border-[#E2DED9] flex items-center justify-between">
+              <span class="font-bold text-[#6B6863]">체형(BMI) 50%</span>
+              <span id="forest-life-bmi-val" class="font-extrabold text-[#2D2C2B]">0점</span>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-[#FCFAF8] border border-[#E2DED9] flex items-center justify-between">
+              <span class="font-bold text-[#6B6863]">운동 습관 50%</span>
+              <span id="forest-life-fit-val" class="font-extrabold text-[#2D2C2B]">0점</span>
             </div>
           </div>
         </div>
@@ -424,20 +476,29 @@
               <i data-lucide="zap" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-[11px] font-bold text-brand-700">가장 빠른 티어 돌파</div>
-              <div id="forest-fastest-text" class="text-xs font-bold text-zinc-900 truncate mt-0.5">TOEIC +60점이면 PLATINUM 도달</div>
+              <div class="text-[11px] font-bold text-brand-700">가장 빠른 커리어 티어 돌파</div>
+              <div id="forest-fastest-text" class="text-xs font-bold text-zinc-900 truncate mt-0.5">핵심 자격증·어학 입력 시 커리어 점수가 상승합니다</div>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 shrink-0"></i>
         </button>
 
+        <!-- 커리어 스펙 4대 항목 -->
         <div class="space-y-2">
           <div class="flex items-center justify-between px-1 gap-2">
-            <h2 class="text-xs font-bold text-zinc-500">영역별 내 스펙 · 탭하여 내역 확인</h2>
-            <button type="button" id="btn-forest-quick-edit" class="text-[11px] font-extrabold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full tap-pop shrink-0">스펙 수정</button>
+            <h2 class="text-xs font-extrabold text-zinc-700">커리어 스펙 4대 영역 · 탭하여 상세/수정</h2>
+            <button type="button" id="btn-forest-quick-edit" class="text-[11px] font-extrabold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full tap-pop shrink-0">빠른 세팅</button>
           </div>
-          <div id="forest-weekly-summary" class="px-1 text-[11px] font-bold text-brand-700">운동 측정 중 · 공부 측정 중</div>
-          <div id="forest-grid" class="grid grid-cols-2 gap-2.5"></div>
+          <div id="forest-career-grid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- 라이프 컨디션 2대 항목 -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1 gap-2">
+            <h2 class="text-xs font-extrabold text-zinc-700">라이프 컨디션 2대 영역 (50:50)</h2>
+            <span id="forest-weekly-summary" class="text-[11px] font-bold text-brand-700">최근 7일 운동 0회</span>
+          </div>
+          <div id="forest-life-grid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
 
         <div class="card p-4 space-y-3.5">
@@ -601,14 +662,34 @@
       '30s': { label: '30대', careerShift: 10, projShift: 1.5, certShift: 6, langShift: 10 }
     };
 
-    const JOB_GROUP_META = {
-      general: { label: '전체 성인', careerShift: 0, projShift: 0, certShift: 0, langShift: 0 },
-      student: { label: '학생 (대학·대학원)', careerShift: -12, projShift: -0.6, certShift: -4, langShift: 10 },
-      jobseeker: { label: '백수·취준생', careerShift: -14, projShift: -0.5, certShift: 2, langShift: 15 },
-      it: { label: 'IT·개발', careerShift: 4, projShift: 1.5, certShift: 4, langShift: 25 },
-      office: { label: '사무·경영', careerShift: 3, projShift: 0.5, certShift: 10, langShift: 55 },
-      public: { label: '공기업·전문직', careerShift: 8, projShift: 0.2, certShift: 18, langShift: 75 }
+    const TRACK_META = {
+      student: {
+        label: '학생·취준생',
+        desc: '자격증 30% · 어학 30% · 활동·실적 30% · 소속·커리어 10%',
+        weights: { cert: 0.30, lang: 0.30, projects: 0.30, career: 0.10 },
+        careerShift: -12, projShift: -0.6, certShift: 0, langShift: 10
+      },
+      worker: {
+        label: '직장인·실무',
+        desc: '자격증 15% · 어학 15% · 활동·실적 30% · 소속·커리어 40%',
+        weights: { cert: 0.15, lang: 0.15, projects: 0.30, career: 0.40 },
+        careerShift: 4, projShift: 0.8, certShift: 0, langShift: 25
+      },
+      public: {
+        label: '공기업·전문직',
+        desc: '자격증 40% · 어학 35% · 활동·실적 15% · 소속·커리어 10%',
+        weights: { cert: 0.40, lang: 0.35, projects: 0.15, career: 0.10 },
+        careerShift: 6, projShift: 0.0, certShift: 0, langShift: 60
+      }
     };
+    const JOB_GROUP_META = TRACK_META;
+
+    function normalizeTrackKey(raw) {
+      if (raw === 'student' || raw === 'jobseeker') return 'student';
+      if (raw === 'public') return 'public';
+      if (raw === 'worker' || raw === 'it' || raw === 'office' || raw === 'general') return 'worker';
+      return 'student';
+    }
 
     const OPIC_LEVELS = [
       { code: 'NONE', label: '미응시', eqToeic: 0 },
@@ -631,26 +712,90 @@
 
     const CAREER_LABELS = { 0: '백수·구직중', 1: '학생 (대학·대학원)', 2: '인턴·계약·프리', 3: '중소·스타트업', 4: '중견·공기업·공무원', 5: '대기업·전문직' };
     const SKILL_LABELS = { 1: '입문', 2: '주니어', 3: '미들', 4: '시니어·리드' };
-    const CERT_TIER_WEIGHT = { 1: 10, 2: 18, 3: 26, 4: 42 };
-    const CERT_TIER_LABEL = { 1: '기초·OA', 2: '공인민간·직무', 3: '국가기술(기사)', 4: '국가전문·고시' };
-    const CERT_TIER_DESC = {
-      1: '컴활·한국사·GTQ 등 (기초 상한 25pt)',
-      2: 'SQLD·ADsP·AWS·재경관리사 등',
-      3: '정보처리기사·전기기사·기능장 등',
-      4: 'CPA·변리사·세무사·기술사·변호사 등'
+
+    const TIER_BASE_SCORE = { 1: 20, 2: 38, 3: 58, 4: 78, 5: 95 };
+    const TIER_BONUS = { 1: 4, 2: 6, 3: 9, 4: 12, 5: 5 };
+    const CERT_TIER_LABEL = {
+      1: 'Tier 1 · 기초·OA',
+      2: 'Tier 2 · 기능사·입문',
+      3: 'Tier 3 · 산업기사·실무',
+      4: 'Tier 4 · 기사·전문직무',
+      5: 'Tier 5 · 기술사·기능장·고시'
     };
-    const CERT_PRESETS = [
-      { name: '정보처리기사', tier: 3 },
-      { name: '빅데이터분석기사', tier: 3 },
-      { name: '전기기사', tier: 3 },
-      { name: 'SQLD', tier: 2 },
-      { name: 'ADsP', tier: 2 },
-      { name: 'AWS SAA', tier: 2 },
-      { name: '재경관리사', tier: 2 },
-      { name: '컴활 1급', tier: 1 },
-      { name: '한국사 1급', tier: 1 },
-      { name: '세무사·CPA', tier: 4 }
-    ];
+    const CERT_TIER_SHORT = { 1: 'T1', 2: 'T2', 3: 'T3', 4: 'T4', 5: 'T5' };
+    const CERT_TIER_DESC = {
+      1: '기본 20점 / 추가 +4점 (컴활·한국사 등)',
+      2: '기본 38점 / 추가 +6점 (기능사·SQLD·ADsP 등)',
+      3: '기본 58점 / 추가 +9점 (산업기사·재경관리사·AWS SAA 등)',
+      4: '기본 78점 / 추가 +12점 (기사·SQLP·ADP·AWS SAP·공인중개사 등)',
+      5: '기본 95점 / 추가 +5점 (기술사·기능장·CPA·세무사 등, 최대 99점 캡)'
+    };
+
+    const CERT_MASTER = {
+      // 1. 전기 (6개)
+      "elec_master":    { name: "전기기능장", tier: 5, category: "전기", supersedes: ["elec_eng", "elec_ind", "elec_craft"] },
+      "elec_eng":       { name: "전기기사", tier: 4, category: "전기", supersedes: ["elec_ind", "elec_craft"] },
+      "elec_const_eng": { name: "전기공사기사", tier: 4, category: "전기", supersedes: ["elec_const_ind", "elec_craft"] },
+      "elec_ind":       { name: "전기산업기사", tier: 3, category: "전기", supersedes: ["elec_craft"] },
+      "elec_const_ind": { name: "전기공사산업기사", tier: 3, category: "전기", supersedes: ["elec_craft"] },
+      "elec_craft":     { name: "전기기능사", tier: 2, category: "전기", supersedes: [] },
+
+      // 2. 안전·위험물·설비 (9개)
+      "pe_common":      { name: "기술사(전기·안전·소방 등)", tier: 5, category: "안전·설비", supersedes: [] },
+      "hazmat_master":  { name: "위험물기능장", tier: 5, category: "안전·설비", supersedes: ["hazmat_ind", "hazmat_craft"] },
+      "safety_eng":     { name: "산업안전기사", tier: 4, category: "안전·설비", supersedes: ["safety_ind"] },
+      "mech_eng":       { name: "일반기계기사", tier: 4, category: "안전·설비", supersedes: [] },
+      "energy_eng":     { name: "에너지관리기사", tier: 4, category: "안전·설비", supersedes: [] },
+      "safety_ind":     { name: "산업안전산업기사", tier: 3, category: "안전·설비", supersedes: [] },
+      "hazmat_ind":     { name: "위험물산업기사", tier: 3, category: "안전·설비", supersedes: ["hazmat_craft"] },
+      "hazmat_craft":   { name: "위험물기능사", tier: 2, category: "안전·설비", supersedes: [] },
+      "forklift":       { name: "지게차운전기능사", tier: 2, category: "안전·설비", supersedes: [] },
+
+      // 3. 소방·건축 (6개)
+      "fire_elec_eng":  { name: "소방설비기사(전기)", tier: 4, category: "소방·건축", supersedes: ["fire_elec_ind"] },
+      "fire_mech_eng":  { name: "소방설비기사(기계)", tier: 4, category: "소방·건축", supersedes: ["fire_mech_ind"] },
+      "arch_eng":       { name: "건축기사", tier: 4, category: "소방·건축", supersedes: ["arch_ind"] },
+      "fire_elec_ind":  { name: "소방설비산업기사(전기)", tier: 3, category: "소방·건축", supersedes: [] },
+      "fire_mech_ind":  { name: "소방설비산업기사(기계)", tier: 3, category: "소방·건축", supersedes: [] },
+      "arch_ind":       { name: "건축산업기사", tier: 3, category: "소방·건축", supersedes: [] },
+
+      // 4. IT·데이터·클라우드 (11개)
+      "info_eng":       { name: "정보처리기사", tier: 4, category: "IT·데이터", supersedes: ["info_ind"] },
+      "sec_eng":        { name: "정보보안기사", tier: 4, category: "IT·데이터", supersedes: [] },
+      "bigdata_eng":    { name: "빅데이터분석기사", tier: 4, category: "IT·데이터", supersedes: [] },
+      "sqlp":           { name: "SQLP", tier: 4, category: "IT·데이터", supersedes: ["sqld"] },
+      "adp":            { name: "ADP", tier: 4, category: "IT·데이터", supersedes: ["adsp"] },
+      "aws_sap":        { name: "AWS SAP (Professional)", tier: 4, category: "IT·데이터", supersedes: ["aws_saa"] },
+      "info_ind":       { name: "정보처리산업기사", tier: 3, category: "IT·데이터", supersedes: [] },
+      "aws_saa":        { name: "AWS SAA (Associate)", tier: 3, category: "IT·데이터", supersedes: [] },
+      "linux_1":        { name: "리눅스마스터 1급", tier: 3, category: "IT·데이터", supersedes: [] },
+      "sqld":           { name: "SQLD", tier: 2, category: "IT·데이터", supersedes: [] },
+      "adsp":           { name: "ADsP", tier: 2, category: "IT·데이터", supersedes: [] },
+
+      // 5. 회계·세무·금융 (10개)
+      "cpa":            { name: "공인회계사(CPA)", tier: 5, category: "회계·금융", supersedes: ["fin_mgr", "tax_1", "tax_2", "acc_1", "acc_2"] },
+      "cta":            { name: "세무사(CTA)", tier: 5, category: "회계·금융", supersedes: ["tax_1", "tax_2", "acc_1", "acc_2"] },
+      "fin_mgr":        { name: "재경관리사", tier: 3, category: "회계·금융", supersedes: ["acc_1", "acc_2"] },
+      "tax_1":          { name: "전산세무 1급", tier: 3, category: "회계·금융", supersedes: ["tax_2", "acc_1", "acc_2"] },
+      "inv_mgr":        { name: "투자자산운용사", tier: 3, category: "회계·금융", supersedes: [] },
+      "credit_analyst": { name: "신용분석사", tier: 3, category: "회계·금융", supersedes: [] },
+      "afpk":           { name: "AFPK", tier: 3, category: "회계·금융", supersedes: [] },
+      "tax_2":          { name: "전산세무 2급", tier: 2, category: "회계·금융", supersedes: ["acc_1", "acc_2"] },
+      "acc_1":          { name: "전산회계 1급", tier: 2, category: "회계·금융", supersedes: ["acc_2"] },
+      "acc_2":          { name: "전산회계 2급", tier: 1, category: "회계·금융", supersedes: [] },
+
+      // 6. 기초·OA·무역·제2외국어 (8개)
+      "realtor":        { name: "공인중개사", tier: 4, category: "기타·무역", supersedes: [] },
+      "intl_trade_1":   { name: "국제무역사 1급", tier: 3, category: "기타·무역", supersedes: [] },
+      "jlpt_n1":        { name: "JLPT N1", tier: 3, category: "어학(제2외국어)", supersedes: [] },
+      "hsk_6":          { name: "HSK 6급", tier: 3, category: "어학(제2외국어)", supersedes: [] },
+      "trade_eng_1":    { name: "무역영어 1급", tier: 2, category: "기타·무역", supersedes: [] },
+      "com_1":          { name: "컴퓨터활용능력 1급", tier: 1, category: "기초·OA", supersedes: ["com_2"] },
+      "com_2":          { name: "컴퓨터활용능력 2급", tier: 1, category: "기초·OA", supersedes: [] },
+      "kor_1":          { name: "한국사능력검정 1급", tier: 1, category: "기초·OA", supersedes: [] }
+    };
+
+    const CERT_CATEGORIES = ['전체', ...Array.from(new Set(Object.values(CERT_MASTER).map(c => c.category)))];
     const ACH_TYPES = {
       award: { label: '수상·공모전', weight: 1.5, pill: 'bg-amber-50 text-amber-700' },
       intern: { label: '인턴·실무', weight: 1.5, pill: 'bg-indigo-50 text-indigo-700' },
@@ -704,26 +849,167 @@
     }
 
     function getTaskBadgeInfo(t) {
+      if (t.tag === 'cert') {
+        const sub = t.subTag || '자격증';
+        return { label: sub === '자격증' ? '자격증' : `자격증 · ${sub}`, dot: 'bg-[#7C3AED]', textCls: 'text-[#6D28D9]' };
+      }
       const main = getMainCatFromTag(t.tag);
       if (main === 'study') {
         const sub = t.subTag || getDefaultSubTag(t.tag);
-        return { label: `공부 · ${sub}`, dot: 'bg-sky-500' };
+        return { label: `공부 · ${sub}`, dot: 'bg-[#0061EF]', textCls: 'text-[#0052CC]' };
       }
       if (main === 'fitness') {
         const sub = t.subTag || '운동';
-        return { label: `운동 · ${sub}`, dot: 'bg-emerald-500' };
+        return { label: `운동 · ${sub}`, dot: 'bg-[#059669]', textCls: 'text-[#047857]' };
       }
-      return { label: '개인일정', dot: 'bg-zinc-400' };
+      return { label: '일정·약속', dot: 'bg-[#EA580C]', textCls: 'text-[#C2410C]' };
     }
 
     const TAG_META = {
-      fitness: { label: '운동', dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700' },
-      lang: { label: '어학', dot: 'bg-sky-500', pill: 'bg-sky-50 text-sky-700' },
-      projects: { label: '활동·실적', dot: 'bg-teal-500', pill: 'bg-teal-50 text-teal-700' },
-      cert: { label: '자격증', dot: 'bg-violet-500', pill: 'bg-violet-50 text-violet-700' },
-      weight: { label: '식단', dot: 'bg-amber-500', pill: 'bg-amber-50 text-amber-700' },
-      general: { label: '일반', dot: 'bg-zinc-400', pill: 'bg-zinc-100 text-zinc-600' }
+      fitness: { label: '운동', dot: 'bg-[#059669]', pill: 'bg-[#ECFDF5] text-[#059669]' },
+      lang: { label: '어학', dot: 'bg-[#0061EF]', pill: 'bg-[#EEF5FF] text-[#0061EF]' },
+      projects: { label: '활동·실적', dot: 'bg-[#0284C7]', pill: 'bg-[#E0F2FE] text-[#0284C7]' },
+      cert: { label: '자격증', dot: 'bg-[#7C3AED]', pill: 'bg-[#F3EEFF] text-[#7C3AED]' },
+      weight: { label: '식단', dot: 'bg-[#D97706]', pill: 'bg-[#FFF4CC] text-[#8A5A00]' },
+      general: { label: '일정·약속', dot: 'bg-[#D9532F]', pill: 'bg-[#FFF1EC] text-[#D9532F]' }
     };
+
+    // 대한민국 법정 공휴일 및 대체공휴일 (2026~2027 공식 기준)
+    const KR_HOLIDAYS = {
+      // 2026년
+      '2026-01-01': '신정',
+      '2026-02-16': '설날 연휴',
+      '2026-02-17': '설날',
+      '2026-02-18': '설날 연휴',
+      '2026-03-01': '삼일절',
+      '2026-03-02': '대체공휴일(삼일절)',
+      '2026-05-01': '노동절',
+      '2026-05-05': '어린이날',
+      '2026-05-24': '부처님오신날',
+      '2026-05-25': '대체공휴일(석가탄신일)',
+      '2026-06-03': '지방선거일',
+      '2026-06-06': '현충일',
+      '2026-07-17': '제헌절',
+      '2026-08-15': '광복절',
+      '2026-08-17': '대체공휴일(광복절)',
+      '2026-09-24': '추석 연휴',
+      '2026-09-25': '추석',
+      '2026-09-26': '추석 연휴',
+      '2026-10-03': '개천절',
+      '2026-10-05': '대체공휴일(개천절)',
+      '2026-10-09': '한글날',
+      '2026-12-25': '성탄절',
+      // 2027년
+      '2027-01-01': '신정',
+      '2027-02-06': '설날 연휴',
+      '2027-02-07': '설날',
+      '2027-02-08': '설날 연휴',
+      '2027-02-09': '대체공휴일(설날)',
+      '2027-03-01': '삼일절',
+      '2027-05-01': '노동절',
+      '2027-05-03': '대체공휴일(노동절)',
+      '2027-05-05': '어린이날',
+      '2027-05-13': '부처님오신날',
+      '2027-06-06': '현충일',
+      '2027-07-17': '제헌절',
+      '2027-07-19': '대체공휴일(제헌절)',
+      '2027-08-15': '광복절',
+      '2027-08-16': '대체공휴일(광복절)',
+      '2027-09-14': '추석 연휴',
+      '2027-09-15': '추석',
+      '2027-09-16': '추석 연휴',
+      '2027-10-03': '개천절',
+      '2027-10-04': '대체공휴일(개천절)',
+      '2027-10-09': '한글날',
+      '2027-10-11': '대체공휴일(한글날)',
+      '2027-12-25': '성탄절',
+      '2027-12-27': '대체공휴일(성탄절)'
+    };
+
+    const KR_FIXED_SOLAR_HOLIDAYS = {
+      '01-01': '신정', '03-01': '삼일절', '05-01': '노동절', '05-05': '어린이날',
+      '06-06': '현충일', '07-17': '제헌절', '08-15': '광복절', '10-03': '개천절',
+      '10-09': '한글날', '12-25': '성탄절'
+    };
+
+    function getKoreanHoliday(ds) {
+      if (!ds || typeof ds !== 'string' || ds.length < 10) return null;
+      if (KR_HOLIDAYS[ds]) return KR_HOLIDAYS[ds];
+      const y = Number(ds.slice(0, 4));
+      if (y !== 2026 && y !== 2027) {
+        return KR_FIXED_SOLAR_HOLIDAYS[ds.slice(5, 10)] || null;
+      }
+      return null;
+    }
+
+    function getShortHolidayLabel(name) {
+      if (!name) return '';
+      if (name.startsWith('대체공휴일')) return '대체휴일';
+      if (name === '부처님오신날') return '석가탄신';
+      if (name === '설날 연휴') return '설연휴';
+      if (name === '추석 연휴') return '추석연휴';
+      if (name === '지방선거일') return '선거일';
+      return name;
+    }
+
+    function getHolidaysInMonth(year, month1Based) {
+      const prefix = `${year}-${String(month1Based).padStart(2, '0')}-`;
+      const list = [];
+      const daysInMonth = new Date(year, month1Based, 0).getDate();
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${prefix}${String(d).padStart(2, '0')}`;
+        const name = getKoreanHoliday(ds);
+        if (name) list.push({ ds, day: d, name, shortName: getShortHolidayLabel(name) });
+      }
+      return list;
+    }
+
+    // 히스토리 카테고리별 색상 구분 (일정·약속 / 공부 / 자격증 / 운동)
+    const HISTORY_CAT_STYLE = {
+      personal: {
+        key: 'personal', label: '일정·약속',
+        titleCls: 'text-[#C2410C]',
+        badgeCls: 'bg-[#FFF1EC] text-[#C2410C] border border-[#FED7AA]',
+        checkBg: 'bg-[#EA580C]',
+        dotCls: 'bg-[#EA580C]',
+        borderCls: 'border-l-4 border-l-[#FB923C]',
+        chipActive: 'bg-[#EA580C] text-white border-[#EA580C]'
+      },
+      study: {
+        key: 'study', label: '공부',
+        titleCls: 'text-[#0052CC]',
+        badgeCls: 'bg-[#EEF5FF] text-[#0052CC] border border-[#BFDBFE]',
+        checkBg: 'bg-[#0061EF]',
+        dotCls: 'bg-[#0061EF]',
+        borderCls: 'border-l-4 border-l-[#0061EF]',
+        chipActive: 'bg-[#0061EF] text-white border-[#0061EF]'
+      },
+      cert: {
+        key: 'cert', label: '자격증',
+        titleCls: 'text-[#6D28D9]',
+        badgeCls: 'bg-[#F3EEFF] text-[#6D28D9] border border-[#DDD6FE]',
+        checkBg: 'bg-[#7C3AED]',
+        dotCls: 'bg-[#7C3AED]',
+        borderCls: 'border-l-4 border-l-[#7C3AED]',
+        chipActive: 'bg-[#7C3AED] text-white border-[#7C3AED]'
+      },
+      fitness: {
+        key: 'fitness', label: '운동',
+        titleCls: 'text-[#047857]',
+        badgeCls: 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]',
+        checkBg: 'bg-[#059669]',
+        dotCls: 'bg-[#059669]',
+        borderCls: 'border-l-4 border-l-[#10B981]',
+        chipActive: 'bg-[#059669] text-white border-[#059669]'
+      }
+    };
+
+    function getHistoryCat(tag) {
+      if (tag === 'cert') return 'cert';
+      if (tag === 'fitness') return 'fitness';
+      if (tag === 'lang' || tag === 'projects') return 'study';
+      return 'personal';
+    }
 
     const TIME_SLOTS = {
       morning: { label: '아침', order: 1, cls: 'text-amber-700 bg-amber-50' },
@@ -842,7 +1128,7 @@
       return {
         onboarded: false,
         ageGroup: 'all',
-        jobGroup: 'general',
+        jobGroup: 'student',
         reminderTime: '21:00',
         reminderEnabled: true,
         dismissedReminderDate: null,
@@ -852,7 +1138,7 @@
           gender: 'male',
           heightCm: 0,
           weightKg: 0,
-          careerLevel: 0,
+          careerLevel: null,
           skillLevel: 1,
           careerYears: 0,
           projectsCount: 0,
@@ -1007,130 +1293,354 @@
       return logs;
     }
 
-    function evaluateFitness(p, weeklyFitCount = 0, stObj) {
-      const recent14 = getRecentWorkouts(14, stObj);
-      const wk = getPracticeStats(stObj);
-      const latest = recent14[0];
-      const score = wk.hasFitRecord ? wk.fitPctScore : 10;
-      const shortName = latest ? latest.title.slice(0, 12) + (latest.title.length > 12 ? '…' : '') : '운동 기록 없음';
-      const label = weeklyFitCount > 0 ? `주 ${weeklyFitCount}회 · ${shortName}` : '주 0회 · 기록 없음';
-      return { score, label, weeklyFitCount, recent14, hasRecord: wk.hasFitRecord };
+    // 5단계(Tier 1~5) 자격증 평가 및 CERT_MASTER.supersedes 기반 중복 제거 (문자열 파싱 금지)
+    function evaluateCerts(certs) {
+      const list = Array.isArray(certs) ? certs.filter(Boolean) : [];
+      if (list.length === 0) {
+        return { score: null, effective: [], superseded: [], annotated: [], primary: null, base: 0, bonusSum: 0, rawTotal: 0, capped: false };
+      }
+      const ownedCodes = new Set(list.map(c => c.code).filter(code => code && CERT_MASTER[code]));
+      const supersededByMap = {};
+      ownedCodes.forEach(code => {
+        const master = CERT_MASTER[code];
+        (master.supersedes || []).forEach(subCode => {
+          if (ownedCodes.has(subCode)) {
+            const prev = supersededByMap[subCode];
+            if (!prev || master.tier > prev.tier) {
+              supersededByMap[subCode] = { code, name: master.name, tier: master.tier };
+            }
+          }
+        });
+      });
+
+      const seenCodes = new Set();
+      const annotated = [];
+      const effective = [];
+      const superseded = [];
+
+      list.forEach(c => {
+        const master = c.code && CERT_MASTER[c.code] ? CERT_MASTER[c.code] : null;
+        const tier = master ? master.tier : clamp(Number(c.tier) || 1, 1, 5);
+        const name = master ? master.name : (c.name || '자격증');
+        const category = master ? master.category : (c.category || '직접 입력');
+        const supInfo = c.code ? supersededByMap[c.code] : null;
+
+        if (supInfo) {
+          const item = { ...c, name, tier, category, isSuperseded: true, supersededBy: supInfo.name, supersededByCode: supInfo.code };
+          annotated.push(item);
+          superseded.push(item);
+        } else if (c.code && seenCodes.has(c.code)) {
+          const item = { ...c, name, tier, category, isSuperseded: true, supersededBy: name, supersededByCode: c.code };
+          annotated.push(item);
+          superseded.push(item);
+        } else {
+          if (c.code) seenCodes.add(c.code);
+          const item = { ...c, name, tier, category, isSuperseded: false, supersededBy: null, supersededByCode: null };
+          annotated.push(item);
+          effective.push(item);
+        }
+      });
+
+      if (effective.length === 0) {
+        return { score: null, effective: [], superseded, annotated, primary: null, base: 0, bonusSum: 0, rawTotal: 0, capped: false };
+      }
+
+      const sorted = [...effective].sort((a, b) => b.tier - a.tier);
+      const primary = sorted[0];
+      const base = TIER_BASE_SCORE[primary.tier] || 20;
+      let bonusSum = 0;
+      sorted.slice(1).forEach(c => {
+        bonusSum += (TIER_BONUS[c.tier] || 4);
+      });
+      const rawTotal = base + bonusSum;
+      const score = Math.min(99, rawTotal);
+
+      return { score, effective: sorted, superseded, annotated, primary, base, bonusSum, rawTotal, capped: rawTotal > 99 };
     }
 
-    function evaluateLanguage(p, ageMeta, jobMeta) {
-      const shift = ageMeta.langShift + jobMeta.langShift;
+    // 성장 모멘텀 (최근 7일 실천 및 연속 스트릭 · 진단 점수 미합산)
+    function computeMomentum(stObj) {
+      const st = stObj || (typeof state !== 'undefined' ? state : null);
+      const wk = getPracticeStats(st);
+      if (!st) {
+        return { streakDays: 0, recent7ActiveDays: 0, recent7StudyCount: 0, badgeText: '🌱 오늘 첫 실천 시작' };
+      }
+      let streakDays = 0;
+      const todayDone = getCompletedTagsForDate(getDateStr(0), st).length > 0;
+      let offset = todayDone ? 0 : -1;
+      for (let i = 0; i < 60; i++) {
+        const ds = getDateStr(offset - i);
+        if (getCompletedTagsForDate(ds, st).length > 0) streakDays += 1;
+        else break;
+      }
+      const badgeText = streakDays > 0 ? `🔥 ${streakDays}일 연속` : '🌱 오늘 첫 실천';
+      return {
+        streakDays,
+        recent7ActiveDays: wk.activeDays,
+        recent7StudyCount: wk.studyTotal,
+        badgeText
+      };
+    }
+
+    // 라이프 컨디션 - 체형(BMI) 객관 루브릭 (주관적 '탄탄한 체형' 보정 제외)
+    function evaluateBmiRubric(profile) {
+      const hasBody = Number(profile.heightCm) >= 100 && Number(profile.weightKg) >= 20;
+      if (!hasBody) {
+        return { hasBody: false, bmi: 0, score: 0, status: '미입력', tip: '키와 몸무게를 입력하면 객관적 BMI 루브릭 점수가 산출됩니다.' };
+      }
+      const hm = profile.heightCm / 100;
+      const bmi = +(profile.weightKg / (hm * hm)).toFixed(1);
+      let score = 0;
+      let status = '';
+      if (bmi >= 18.5 && bmi <= 22.9) {
+        score = Math.round(clamp(100 - Math.abs(bmi - 20.7) * 4.5, 90, 100));
+        status = '정상 (적정)';
+      } else if (bmi >= 23.0 && bmi <= 24.9) {
+        score = Math.round(clamp(84 - (bmi - 23.0) * 4.5, 75, 84));
+        status = '과체중 전단계';
+      } else if (bmi >= 17.5 && bmi < 18.5) {
+        score = Math.round(clamp(84 - (18.5 - bmi) * 9, 75, 84));
+        status = '경도 저체중';
+      } else if (bmi >= 25.0 && bmi <= 29.9) {
+        score = Math.round(clamp(68 - (bmi - 25.0) * 4.6, 45, 68));
+        status = '1단계 비만';
+      } else if (bmi < 17.5) {
+        score = Math.round(clamp(68 - (17.5 - bmi) * 8, 45, 68));
+        status = '저체중 관리';
+      } else {
+        score = Math.round(clamp(40 - (bmi - 30.0) * 4, 20, 40));
+        status = '고도 비만 관리';
+      }
+      return {
+        hasBody: true,
+        bmi,
+        score,
+        status,
+        tip: `객관적 BMI 루브릭(정상 18.5~22.9 기준) · 현재 ${bmi} (${status}) · 라이프 컨디션 50% 반영`
+      };
+    }
+
+    // 라이프 컨디션 - 운동 습관 객관 루브릭 (최근 7일 운동 빈도 기준)
+    function evaluateFitness(p, weeklyFitCount = 0, stObj) {
+      const recent14 = getRecentWorkouts(14, stObj);
+      const latest = recent14[0];
+      const freqRubric = { 0: 0, 1: 35, 2: 60, 3: 80, 4: 92 };
+      const score = weeklyFitCount >= 5 ? 100 : (freqRubric[weeklyFitCount] ?? 0);
+      const grade = weeklyFitCount >= 5 ? '최상' : weeklyFitCount === 4 ? '우수' : weeklyFitCount === 3 ? '양호' : weeklyFitCount === 2 ? '보통' : weeklyFitCount === 1 ? '입문' : '미실천';
+      const shortName = latest ? latest.title.slice(0, 12) + (latest.title.length > 12 ? '…' : '') : '운동 기록 없음';
+      const label = weeklyFitCount > 0 ? `주 ${weeklyFitCount}회 (${grade}) · ${shortName}` : '주 0회 · 기록 없음';
+      return { score, grade, label, weeklyFitCount, recent14, hasRecord: weeklyFitCount > 0 };
+    }
+
+    function evaluateLanguage(p, ageMeta, trackMeta) {
+      const shift = ageMeta.langShift + trackMeta.langShift;
       if (p.langType === 'toeic') {
+        if (!p.toeicScore || Number(p.toeicScore) <= 0) {
+          return { score: null, display: '미입력', tip: '어학 성적을 입력하면 트랙별 기준에 맞춰 진단됩니다.' };
+        }
         const mean = OFFICIAL_REFS.toeicMean + shift;
-        const score = p.toeicScore === 0 ? 5 : Math.round(clamp(normCdf((p.toeicScore - mean) / 130) * 100, 10, 99));
-        return { score, display: p.toeicScore > 0 ? `TOEIC ${p.toeicScore}점` : '미응시', tip: `2025 YBM 공식 평균 682점 (${ageMeta.label}·${jobMeta.label} 보정 ${mean}점)` };
+        const score = Math.round(clamp(normCdf((p.toeicScore - mean) / 130) * 100, 10, 99));
+        return { score, display: `TOEIC ${p.toeicScore}점`, tip: `2025 YBM 공식 평균 682점 (${ageMeta.label}·${trackMeta.label} 보정 ${mean}점)` };
       }
       if (p.langType === 'tos') {
+        if (!p.tosScore || Number(p.tosScore) <= 0) {
+          return { score: null, display: '미입력', tip: '어학 성적을 입력하면 트랙별 기준에 맞춰 진단됩니다.' };
+        }
         const mean = OFFICIAL_REFS.tosMean + Math.round(shift * 0.14);
-        const score = p.tosScore === 0 ? 5 : Math.round(clamp(normCdf((p.tosScore - mean) / 24) * 100, 10, 99));
-        return { score, display: p.tosScore > 0 ? `토스 ${p.tosScore}점` : '미응시', tip: `2025 YBM 토스 평균 129점 (비교군 보정 ${mean}점)` };
+        const score = Math.round(clamp(normCdf((p.tosScore - mean) / 24) * 100, 10, 99));
+        return { score, display: `토스 ${p.tosScore}점`, tip: `2025 YBM 토스 평균 129점 (${trackMeta.label} 보정 ${mean}점)` };
       }
       if (p.langType === 'opic') {
         const lv = OPIC_LEVELS.find(x => x.code === p.opicCode) || OPIC_LEVELS[0];
+        if (lv.eqToeic === 0) {
+          return { score: null, display: '미입력', tip: 'OPIc 등급을 선택하면 어학 점수가 산출됩니다.' };
+        }
         const mean = OFFICIAL_REFS.toeicMean + shift;
-        const score = lv.eqToeic === 0 ? 5 : Math.round(clamp(normCdf((lv.eqToeic - mean) / 130) * 100, 10, 99));
+        const score = Math.round(clamp(normCdf((lv.eqToeic - mean) / 130) * 100, 10, 99));
         return { score, display: `OPIc ${lv.label}`, tip: `OPIc → 표준 어학 환산 (기준 ${mean}pt)` };
       }
       const jlv = JLPT_LEVELS.find(x => x.code === p.jlptCode) || JLPT_LEVELS[0];
+      if (jlv.eqToeic === 0) {
+        return { score: null, display: '미입력', tip: 'JLPT 등급을 선택하면 어학 점수가 산출됩니다.' };
+      }
       const mean = OFFICIAL_REFS.toeicMean + shift;
-      const score = jlv.eqToeic === 0 ? 5 : Math.round(clamp(normCdf((jlv.eqToeic - mean) / 130) * 100, 10, 99));
+      const score = Math.round(clamp(normCdf((jlv.eqToeic - mean) / 130) * 100, 10, 99));
       return { score, display: `JLPT ${jlv.label}`, tip: `JLPT → 표준 어학 환산 (기준 ${mean}pt)` };
     }
 
     function evaluateSpecs(profile, ageGroup, jobGroup, stObj) {
       const ageMeta = AGE_GROUP_META[ageGroup] || AGE_GROUP_META.all;
-      const jobMeta = JOB_GROUP_META[jobGroup] || JOB_GROUP_META.general;
+      const trackKey = normalizeTrackKey(jobGroup);
+      const trackMeta = TRACK_META[trackKey] || TRACK_META.student;
+      const weights = trackMeta.weights;
       const wk = getWeeklyCounts(stObj);
-      const wt = (stObj && stObj.weeklyTargets) || (typeof state !== 'undefined' && state.weeklyTargets) || { fitness: 3, study: 5 };
+      const momentum = computeMomentum(stObj);
 
-      const fit = evaluateFitness(profile, wk.fitness, stObj);
-      const hasBody = Number(profile.heightCm) >= 100 && Number(profile.weightKg) >= 20;
-      const hm = hasBody ? profile.heightCm / 100 : 1.7;
-      const bmi = hasBody ? +(profile.weightKg / (hm * hm)).toFixed(1) : 0;
-      const idealBmi = profile.gender === 'male' ? 22.0 : 20.5;
-      const muscleAdjusted = hasBody && fit.score >= 76 && bmi >= 23.0 && bmi <= 27.5;
-      let bmiScore, bmiStatus;
-      if (!hasBody) {
-        bmiScore = 0;
-        bmiStatus = '미입력';
-      } else if (muscleAdjusted) {
-        bmiScore = Math.round(clamp(92 - Math.abs(bmi - 24.5) * 3.5, 82, 95));
-        bmiStatus = '탄탄한 체형';
-      } else {
-        bmiScore = Math.round(clamp(96 - Math.abs(bmi - idealBmi) * 11, 15, 98));
-        bmiStatus = bmi < 18.5 ? '저체중' : bmi <= 22.9 ? '정상 적정' : bmi <= 24.9 ? '과체중 전단계' : '관리 필요';
-      }
+      // --- Track 1: 커리어 스펙 4대 항목 (최근 7일 실천 가산점 미합산) ---
+      // 1) 자격증 (5단계 Tier + CERT_MASTER.supersedes 중복 제거)
+      const certEval = evaluateCerts(profile.certs);
+      const certRaw = certEval.score; // null if 0 effective certs
 
-      const orgBaseMap = { 0: 15, 1: 24, 2: 42, 3: 62, 4: 78, 5: 92 };
-      const orgBase = orgBaseMap[profile.careerLevel] !== undefined ? orgBaseMap[profile.careerLevel] : 50;
-      const skillBase = { 1: 28, 2: 56, 3: 78, 4: 95 }[profile.skillLevel] || 50;
-      const yrBase = clamp(25 + (Number(profile.careerYears) || 0) * 9, 25, 96);
-      const carScore = Math.round(clamp(orgBase * 0.45 + skillBase * 0.35 + yrBase * 0.20 - (ageMeta.careerShift + jobMeta.careerShift) * 0.6, 10, 98));
+      // 2) 어학
+      const lang = evaluateLanguage(profile, ageMeta, trackMeta);
+      const langRaw = lang.score; // null if not entered
 
+      // 3) 활동·실적
       const achs = Array.isArray(profile.achievements) ? profile.achievements : [];
       const achWeighted = achs.reduce((acc, a) => acc + ((ACH_TYPES[a.type] && ACH_TYPES[a.type].weight) || 1.0), 0);
-      const projBonus = Math.min(8, wk.projects * 2);
-      const projMean = Math.max(1.2, 2.5 + ageMeta.projShift + jobMeta.projShift);
-      const projBase = achs.length === 0
-        ? 14
-        : Math.round(clamp(normCdf((achWeighted - projMean) / 2.8) * 100, 18, 98));
-      const projScore = clamp(projBase + projBonus, 14, 98);
+      const projMean = Math.max(1.2, 2.5 + ageMeta.projShift + trackMeta.projShift);
+      const projRaw = achs.length === 0 ? null : Math.round(clamp(normCdf((achWeighted - projMean) / 2.8) * 100, 18, 98));
 
-      const certBonus = Math.min(8, wk.cert * 2);
-      const genRaw = profile.certs.filter(c => c.tier === 1).reduce((s, c) => s + CERT_TIER_WEIGHT[1], 0);
-      const generalCapApplied = genRaw > 25;
-      const certTotalPts = Math.min(25, genRaw) + profile.certs.filter(c => c.tier > 1).reduce((s, c) => s + (CERT_TIER_WEIGHT[c.tier] || 18), 0);
-      const certMean = Math.max(14, 24 + ageMeta.certShift + jobMeta.certShift);
-      const certBase = certTotalPts === 0
-        ? 12
-        : Math.round(clamp(normCdf((certTotalPts - certMean) / 26) * 100, 15, 98));
-      const certScore = clamp(certBase + certBonus, 12, 98);
+      // 4) 소속·커리어
+      const hasCareer = profile.careerLevel !== null && profile.careerLevel !== undefined && Number(profile.careerLevel) >= 0;
+      let carRaw = null;
+      if (hasCareer) {
+        const orgBaseMap = { 0: 15, 1: 24, 2: 42, 3: 62, 4: 78, 5: 92 };
+        const orgBase = orgBaseMap[profile.careerLevel] !== undefined ? orgBaseMap[profile.careerLevel] : 50;
+        const skillBase = { 1: 28, 2: 56, 3: 78, 4: 95 }[profile.skillLevel] || 50;
+        const yrBase = clamp(25 + (Number(profile.careerYears) || 0) * 9, 25, 96);
+        carRaw = Math.round(clamp(orgBase * 0.45 + skillBase * 0.35 + yrBase * 0.20 - (ageMeta.careerShift + trackMeta.careerShift) * 0.6, 10, 98));
+      }
 
-      const langBonus = Math.min(8, wk.lang * 2);
-      const lang = evaluateLanguage(profile, ageMeta, jobMeta);
-      const langScore = clamp(lang.score + langBonus, 5, 99);
-
-      const fitGoalText = `주 ${wk.fitness}회 · 월 ${wk.monthFit}회 실천 기준 전체 상위 ${wk.fitTopPct}%`;
-      const fitBonusTag = wk.fitness > 0 ? `주 ${wk.fitness} · 월 ${wk.monthFit}` : '';
-      const careerSub = (profile.careerLevel <= 1) ? `${CAREER_LABELS[profile.careerLevel]}` : `${CAREER_LABELS[profile.careerLevel]} · ${SKILL_LABELS[profile.skillLevel]}`;
-      const achSummary = achs.length > 0 ? `${achs.length}건 · ${ACH_TYPES[achs[0].type]?.label || '실적'}` : '등록 실적 없음';
-
-      const items = [
-        { key: 'bmi', label: '체형', display: hasBody ? `${profile.weightKg}kg · BMI ${bmi}` : '미입력', score: bmiScore, topPct: hasBody ? clamp(100 - bmiScore, 1, 99) : 99, bonusTag: '', tip: !hasBody ? '키와 몸무게를 입력하면 BMI와 체형 점수가 계산됩니다.' : (muscleAdjusted ? '꾸준한 운동 기반 탄탄한 체형 보정이 적용되었습니다.' : `정상 BMI(18.5~22.9) 기준 · 현재 ${bmiStatus}`) },
-        { key: 'fitness', label: '운동 습관', display: fit.label, score: fit.score, topPct: clamp(100 - fit.score, 1, 99), bonusTag: fitBonusTag, tip: `최근 7일 운동 ${wk.fitness}회 + 14일 누적 ${fit.recent14.length}회 기반 · ${fitGoalText}` },
-        { key: 'career', label: '소속·커리어', display: careerSub, score: carScore, topPct: clamp(100 - carScore, 1, 99), bonusTag: '', tip: `${ageMeta.label} · ${jobMeta.label} 비교군 기준 (경력 ${profile.careerYears}년)` },
-        { key: 'projects', label: '활동·실적', display: achSummary, score: projScore, topPct: clamp(100 - projScore, 1, 99), bonusTag: projBonus > 0 ? `+${projBonus} 실천` : '', tip: `수상·인턴·포트폴리오·대외활동 ${achs.length}건(가중 ${achWeighted.toFixed(1)}) + 최근 7일 실천 ${wk.projects}회(+${projBonus}점)` },
-        { key: 'cert', label: '자격증', display: `${profile.certs.length}개 · ${certTotalPts}pt`, score: certScore, topPct: clamp(100 - certScore, 1, 99), bonusTag: certBonus > 0 ? `+${certBonus} 실천` : '', tip: `${generalCapApplied ? '기초·OA 상한(25pt) 적용 · ' : ''}전문 등급 합산 ${certTotalPts}pt + 최근 7일 공부 ${wk.cert}회(+${certBonus}점)` },
-        { key: 'lang', label: '어학', display: `${lang.display}${wk.lang > 0 ? ` · 주 ${wk.lang}회` : ''}`, score: langScore, topPct: clamp(100 - langScore, 1, 99), bonusTag: langBonus > 0 ? `+${langBonus} 실천` : '', tip: `${lang.tip} · 최근 7일 어학 공부 ${wk.lang}회(+${langBonus}점) 반영` }
+      // 게이밍 방지 규칙:
+      // - 커리어 4대 항목 중 미입력(null)이 1개 이하일 때만 해당 항목을 분모에서 제외(N/A)하고 남은 가중치 재정규화
+      // - 2개 이상 미입력 시에는 미입력 항목을 0점으로 강제 합산
+      const careerDefs = [
+        {
+          key: 'cert', label: '자격증', weight: weights.cert, rawScore: certRaw,
+          display: certRaw === null
+            ? '미입력'
+            : `${certEval.effective.length}개 유효${certEval.superseded.length > 0 ? ` · ${certEval.superseded.length}개 통합` : ''} (${certEval.primary ? CERT_TIER_SHORT[certEval.primary.tier] : ''})`,
+          tip: certRaw === null
+            ? 'CERT_MASTER 50종에서 보유 자격증을 등록하면 Tier 1~5 기준으로 평가됩니다.'
+            : `최고 ${certEval.primary.name}(${CERT_TIER_SHORT[certEval.primary.tier]} 기본 ${certEval.base}점)${certEval.bonusSum > 0 ? ` + 추가 유효 +${certEval.bonusSum}점` : ''}${certEval.capped ? ' (최대 99점 캡)' : ''}${certEval.superseded.length > 0 ? ` · 하위 ${certEval.superseded.length}개 통합 제외` : ''}`
+        },
+        {
+          key: 'lang', label: '어학', weight: weights.lang, rawScore: langRaw,
+          display: lang.display,
+          tip: lang.tip
+        },
+        {
+          key: 'projects', label: '활동·실적', weight: weights.projects, rawScore: projRaw,
+          display: achs.length > 0 ? `${achs.length}건 · ${ACH_TYPES[achs[0].type]?.label || '실적'}` : '미입력',
+          tip: achs.length === 0 ? '수상·인턴·포트폴리오·대외활동을 등록하면 점수가 산출됩니다.' : `수상·인턴·포트폴리오·대외활동 ${achs.length}건 (가중 합계 ${achWeighted.toFixed(1)})`
+        },
+        {
+          key: 'career', label: '소속·커리어', weight: weights.career, rawScore: carRaw,
+          display: !hasCareer ? '미입력' : ((profile.careerLevel <= 1) ? `${CAREER_LABELS[profile.careerLevel]}` : `${CAREER_LABELS[profile.careerLevel]} · ${SKILL_LABELS[profile.skillLevel]}`),
+          tip: !hasCareer ? '현재 소속·경력을 입력하면 트랙별 비중으로 반영됩니다.' : `${ageMeta.label} · ${trackMeta.label} 기준 (경력 ${profile.careerYears}년)`
+        }
       ];
 
-      const overall = +(items.reduce((s, i) => s + i.score, 0) / items.length).toFixed(1);
-      const overallTopPct = clamp(Math.round(100 - overall), 1, 99);
-      const tierIdx = TIERS.findIndex(t => overall >= t.min && overall < t.max);
+      const missingCount = careerDefs.filter(x => x.rawScore === null).length;
+      let careerScore = 0;
+      let antiGamingMode = 'complete';
+      let antiGamingText = '';
+
+      if (missingCount === 0) {
+        careerScore = careerDefs.reduce((acc, x) => acc + x.rawScore * x.weight, 0);
+        careerDefs.forEach(x => { x.effectiveWeight = x.weight; x.isMissing = false; x.isNA = false; x.isForcedZero = false; x.score = x.rawScore; });
+      } else if (missingCount === 1) {
+        antiGamingMode = 'renormalized';
+        const remWeight = careerDefs.filter(x => x.rawScore !== null).reduce((acc, x) => acc + x.weight, 0);
+        careerScore = careerDefs.reduce((acc, x) => {
+          if (x.rawScore === null) {
+            x.effectiveWeight = 0; x.isMissing = true; x.isNA = true; x.isForcedZero = false; x.score = 0;
+            return acc;
+          }
+          const rw = remWeight > 0 ? (x.weight / remWeight) : 0;
+          x.effectiveWeight = rw; x.isMissing = false; x.isNA = false; x.isForcedZero = false; x.score = x.rawScore;
+          return acc + x.rawScore * rw;
+        }, 0);
+        const naItem = careerDefs.find(x => x.isNA);
+        antiGamingText = `미입력 1개(${naItem.label}) N/A 제외 · 남은 3개 항목 가중치 재정규화 적용`;
+      } else {
+        antiGamingMode = 'zero_penalized';
+        careerScore = careerDefs.reduce((acc, x) => {
+          x.effectiveWeight = x.weight;
+          if (x.rawScore === null) {
+            x.isMissing = true; x.isNA = false; x.isForcedZero = true; x.score = 0;
+            return acc;
+          }
+          x.isMissing = false; x.isNA = false; x.isForcedZero = false; x.score = x.rawScore;
+          return acc + x.rawScore * x.weight;
+        }, 0);
+        antiGamingText = `게이밍 방지 적용: 미입력 ${missingCount}개 항목 0점 강제 합산`;
+      }
+
+      careerScore = +clamp(careerScore, 0, 100).toFixed(1);
+      const careerTopPct = clamp(Math.round(100 - careerScore), 1, 99);
+      const tierIdx = TIERS.findIndex(t => careerScore >= t.min && careerScore < t.max);
       const tier = TIERS[Math.max(0, tierIdx)];
       const nextTier = tierIdx < TIERS.length - 1 ? TIERS[tierIdx + 1] : null;
-      const totalPracticeBonus = projBonus + certBonus + langBonus;
 
-      return { bmi, bmiStatus, muscleAdjusted, fit, lang, generalCapApplied, certTotalPts, items, overall, overallTopPct, tier, nextTier, ageMeta, jobMeta, wk, totalPracticeBonus };
+      const careerItems = careerDefs.map(x => ({
+        ...x,
+        track: 'career',
+        topPct: x.isNA ? null : clamp(100 - x.score, 1, 99),
+        bonusTag: x.isNA ? 'N/A 제외' : x.isForcedZero ? '0점 합산' : `비중 ${Math.round(x.effectiveWeight * 100)}%`
+      }));
+
+      // --- Track 2: 라이프 컨디션 (체형 BMI 50% + 운동 습관 50% 객관 루브릭) ---
+      const bmiRes = evaluateBmiRubric(profile);
+      const fit = evaluateFitness(profile, wk.fitness, stObj);
+      const lifeScore = +clamp(bmiRes.score * 0.5 + fit.score * 0.5, 0, 100).toFixed(1);
+      const lifeStatus = lifeScore >= 85 ? '최상 컨디션' : lifeScore >= 70 ? '양호' : lifeScore >= 45 ? '관리 권장' : '루틴 시작';
+
+      const lifeItems = [
+        {
+          key: 'bmi', label: '체형(BMI)', track: 'life', weight: 0.5, effectiveWeight: 0.5,
+          rawScore: bmiRes.hasBody ? bmiRes.score : null, score: bmiRes.score,
+          isMissing: !bmiRes.hasBody, isNA: false, isForcedZero: !bmiRes.hasBody,
+          display: bmiRes.hasBody ? `${profile.weightKg}kg · BMI ${bmiRes.bmi} (${bmiRes.status})` : '미입력',
+          topPct: clamp(100 - bmiRes.score, 1, 99),
+          bonusTag: '비중 50%',
+          tip: bmiRes.tip
+        },
+        {
+          key: 'fitness', label: '운동 습관', track: 'life', weight: 0.5, effectiveWeight: 0.5,
+          rawScore: fit.score, score: fit.score,
+          isMissing: !fit.hasRecord, isNA: false, isForcedZero: false,
+          display: fit.label,
+          topPct: clamp(100 - fit.score, 1, 99),
+          bonusTag: '비중 50%',
+          tip: `최근 7일 운동 ${wk.fitness}회 기준 객관 루브릭 (0회 0점 · 1회 35점 · 2회 60점 · 3회 80점 · 4회 92점 · 5회+ 100점) · 라이프 컨디션 50% 반영`
+        }
+      ];
+
+      const items = [...careerItems, ...lifeItems];
+
+      return {
+        // Track 1: Career Spec
+        careerScore, careerTopPct, tier, nextTier,
+        trackKey, trackMeta, jobMeta: trackMeta, ageMeta,
+        antiGaming: { missingCount, mode: antiGamingMode, text: antiGamingText },
+        careerItems, certEval,
+        // Track 2: Life Condition
+        lifeScore, lifeStatus, lifeItems,
+        bmi: bmiRes.bmi, bmiStatus: bmiRes.status, bmiRes, fit,
+        // Track 3: Growth Momentum (unmerged)
+        momentum, wk,
+        // Unified helpers
+        lang, items,
+        overall: careerScore,
+        overallTopPct: careerTopPct
+      };
     }
 
     function computeFastestAction(profile, ageGroup, jobGroup, evalRes, stObj) {
       if (!evalRes.nextTier) {
-        return { text: '최고 티어 DIAMOND 달성! 매일 실천으로 유지하세요.', rec: null };
+        return { text: '최고 커리어 티어 DIAMOND 달성! 현 수준을 유지하세요.', rec: null };
       }
       const candidates = [];
       const testGain = (mutator, label, rec) => {
         const clone = JSON.parse(JSON.stringify(profile));
         mutator(clone);
-        const gain = +(evaluateSpecs(clone, ageGroup, jobGroup, stObj).overall - evalRes.overall).toFixed(1);
+        const gain = +(evaluateSpecs(clone, ageGroup, jobGroup, stObj).careerScore - evalRes.careerScore).toFixed(1);
         if (gain > 0) candidates.push({ label, gain, rec });
       };
       if (profile.langType === 'toeic' && profile.toeicScore < 930) {
-        const nt = profile.toeicScore === 0 ? 700 : Math.min(990, profile.toeicScore + 60);
+        const nt = profile.toeicScore === 0 ? 750 : Math.min(990, profile.toeicScore + 60);
         testGain(c => { c.toeicScore = nt; }, `TOEIC ${nt}점`, { type: 'lang', title: `TOEIC ${nt}점 돌파`, targetValue: nt });
       }
       const curAchLen = (profile.achievements || []).length;
@@ -1140,13 +1650,19 @@
           c.achievements.push({ id: 'sim_a', title: '포트폴리오·공모전 실적', type: 'award' });
         }, `수상·포트폴리오 1건 추가`, { type: 'projects', title: '공모전 입상 또는 포트폴리오 완성', targetValue: '포트폴리오 완성|portfolio' });
       }
-      testGain(c => { c.certs.push({ id: 'sim', name: '국가기술기사', tier: 3 }); }, `국가기술(기사) 1개`, { type: 'cert', title: '직무 핵심 국가기술(기사) 취득', targetValue: '국가기술기사|3' });
-      testGain(c => { c.certs.push({ id: 'sim2', name: '공인민간자격', tier: 2 }); }, `공인민간·직무자격 1개`, { type: 'cert', title: '공인민간·직무자격(SQLD·ADsP 등) 취득', targetValue: 'SQLD|2' });
+      const ownedCodes = new Set((profile.certs || []).map(c => c.code).filter(Boolean));
+      const certCandidates = ['info_eng', 'elec_eng', 'safety_eng', 'sqld', 'fin_mgr'];
+      certCandidates.forEach(code => {
+        if (!ownedCodes.has(code) && CERT_MASTER[code]) {
+          const m = CERT_MASTER[code];
+          testGain(c => { c.certs.push({ id: 'sim_' + code, code, name: m.name, tier: m.tier, category: m.category }); }, `${m.name}(T${m.tier}) 취득`, { type: 'cert', title: `${m.name} 취득`, targetValue: `${code}|${m.tier}` });
+        }
+      });
 
       candidates.sort((a, b) => b.gain - a.gain);
       const top = candidates[0];
-      if (!top) return { text: `다음 티어 ${evalRes.nextTier.name}까지 조금만 더 힘내세요!`, rec: null };
-      return { text: `${top.label}(+${top.gain}점) 달성 시 ${evalRes.nextTier.name} 최단 진입`, rec: top.rec };
+      if (!top) return { text: `다음 커리어 티어 ${evalRes.nextTier.name}까지 조금만 더 힘내세요!`, rec: null };
+      return { text: `${top.label}(커리어 +${top.gain}점) 달성 시 ${evalRes.nextTier.name} 최단 진입`, rec: top.rec };
     }
 
     function applyGoalToProfile(profile, g, overrideVal = null) {
@@ -1174,10 +1690,27 @@
       } else if (g.type === 'weight') {
         profile.weightKg = clamp(Number(val) || profile.weightKg, 35, 150);
       } else if (g.type === 'career') {
-        profile.careerLevel = Math.max(profile.careerLevel, clamp(Number(val) || (profile.careerLevel + 1), 0, 5));
+        const cur = profile.careerLevel === null || profile.careerLevel === undefined ? 0 : profile.careerLevel;
+        profile.careerLevel = Math.max(cur, clamp(Number(val) || (cur + 1), 0, 5));
       } else if (g.type === 'cert') {
         const parts = String(val || g.title).split('|');
-        profile.certs.push({ id: 'c_' + Date.now() + Math.random().toString(36).slice(2, 5), name: parts[0].trim() || g.title, tier: clamp(Number(parts[1]) || 2, 1, 4) });
+        const keyOrName = parts[0].trim();
+        if (CERT_MASTER[keyOrName]) {
+          const m = CERT_MASTER[keyOrName];
+          if (!profile.certs.some(c => c.code === keyOrName)) {
+            profile.certs.push({ id: 'c_' + Date.now() + Math.random().toString(36).slice(2, 5), code: keyOrName, name: m.name, tier: m.tier, category: m.category });
+          }
+        } else {
+          const matchedCode = Object.keys(CERT_MASTER).find(k => CERT_MASTER[k].name === keyOrName);
+          if (matchedCode) {
+            const m = CERT_MASTER[matchedCode];
+            if (!profile.certs.some(c => c.code === matchedCode)) {
+              profile.certs.push({ id: 'c_' + Date.now() + Math.random().toString(36).slice(2, 5), code: matchedCode, name: m.name, tier: m.tier, category: m.category });
+            }
+          } else {
+            profile.certs.push({ id: 'c_' + Date.now() + Math.random().toString(36).slice(2, 5), code: null, name: keyOrName || g.title, tier: clamp(Number(parts[1]) || 2, 1, 5), category: '직접 입력' });
+          }
+        }
       }
     }
 
@@ -1190,9 +1723,11 @@
       if (kind === 'edit' && last && last.date === todayLabel && last.kind === 'edit') {
         last.note = note;
         last.scores = scores;
-        last.overall = res.overall;
+        last.careerScore = res.careerScore;
+        last.lifeScore = res.lifeScore;
+        last.overall = res.careerScore;
       } else {
-        state.history.push({ id: 'h_' + Date.now(), date: todayLabel, note, kind, scores, overall: res.overall });
+        state.history.push({ id: 'h_' + Date.now(), date: todayLabel, note, kind, scores, careerScore: res.careerScore, lifeScore: res.lifeScore, overall: res.careerScore });
       }
     }
 
@@ -1207,25 +1742,43 @@
       return out;
     }
 
+    function migrateCertItem(c) {
+      if (!c || typeof c !== 'object') return null;
+      if (c.code && CERT_MASTER[c.code]) {
+        const m = CERT_MASTER[c.code];
+        return { id: c.id || ('c_' + c.code), code: c.code, name: m.name, tier: m.tier, category: m.category };
+      }
+      const exactCode = Object.keys(CERT_MASTER).find(k => CERT_MASTER[k].name === c.name);
+      if (exactCode) {
+        const m = CERT_MASTER[exactCode];
+        return { id: c.id || ('c_' + exactCode), code: exactCode, name: m.name, tier: m.tier, category: m.category };
+      }
+      return { id: c.id || ('c_' + Math.random().toString(36).slice(2, 7)), code: null, name: String(c.name || '자격증'), tier: clamp(Number(c.tier) || 1, 1, 5), category: c.category || '직접 입력' };
+    }
+
     function sanitizeAndMigrateState(raw) {
       const base = createInitialState();
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
       const p = raw.profile && typeof raw.profile === 'object' ? raw.profile : {};
+      const parsedCareer = (p.careerLevel === null || p.careerLevel === undefined || p.careerLevel === '' || Number(p.careerLevel) < 0)
+        ? null
+        : clamp(Number(p.careerLevel), 0, 5);
       const st = {
         ...base,
         ...raw,
+        jobGroup: normalizeTrackKey(raw.jobGroup),
         profile: {
           ...base.profile,
           ...p,
           heightCm: Number(p.heightCm) > 0 ? clamp(Number(p.heightCm), 140, 210) : 0,
           weightKg: Number(p.weightKg) > 0 ? clamp(Number(p.weightKg), 35, 150) : 0,
-          careerLevel: clamp(Number(p.careerLevel) || 0, 0, 5),
+          careerLevel: parsedCareer,
           skillLevel: clamp(Number(p.skillLevel) || 1, 1, 4),
           careerYears: clamp(Number(p.careerYears) || 0, 0, 30),
           toeicScore: clamp(Number(p.toeicScore) || 0, 0, 990),
           tosScore: clamp(Number(p.tosScore) || 0, 0, 200),
           achievements: Array.isArray(p.achievements) ? p.achievements.filter(Boolean) : [],
-          certs: Array.isArray(p.certs) ? p.certs.filter(Boolean) : []
+          certs: Array.isArray(p.certs) ? p.certs.map(migrateCertItem).filter(Boolean) : []
         },
         weeklyTargets: { ...base.weeklyTargets, ...(raw.weeklyTargets || {}) },
         customSubTags: {
@@ -1643,6 +2196,8 @@
         (list || []).forEach(t => {
           if (!t || !t.done) return;
           const mainCat = getMainCatFromTag(t.tag);
+          const historyCat = getHistoryCat(t.tag);
+          const catStyle = HISTORY_CAT_STYLE[historyCat] || HISTORY_CAT_STYLE.personal;
           const badge = getTaskBadgeInfo(t);
           items.push({
             uid: `oneoff_${ds}_${t.id}`,
@@ -1654,6 +2209,8 @@
             time: t.time || '',
             title: t.title,
             mainCat,
+            historyCat,
+            catStyle,
             badge,
             memo: t.memo || '',
             photo: t.photo || '',
@@ -1676,6 +2233,8 @@
           const memo = status.overrideMemo !== undefined ? status.overrideMemo : (r ? (r.memo || '') : '');
           const photo = status.overridePhoto !== undefined ? status.overridePhoto : (r ? (r.photo || '') : '');
           const mainCat = getMainCatFromTag(tag);
+          const historyCat = getHistoryCat(tag);
+          const catStyle = HISTORY_CAT_STYLE[historyCat] || HISTORY_CAT_STYLE.personal;
           const badge = getTaskBadgeInfo({ tag, subTag });
           items.push({
             uid: `routine_${ds}_${rid}`,
@@ -1687,6 +2246,8 @@
             time,
             title,
             mainCat,
+            historyCat,
+            catStyle,
             badge,
             memo,
             photo,
@@ -1702,6 +2263,8 @@
         (list || []).forEach(mp => {
           if (!mp || !mp.done) return;
           const mainCat = getMainCatFromTag(mp.tag);
+          const historyCat = getHistoryCat(mp.tag);
+          const catStyle = HISTORY_CAT_STYLE[historyCat] || HISTORY_CAT_STYLE.personal;
           const badge = getTaskBadgeInfo({ tag: mp.tag, subTag: getDefaultSubTag(mp.tag) });
           const doneDate = mp.completedAt || `${mKey}-28`;
           const dateLabel = mp.completedAt ? `${mNum}월 계획 · ${fmtDateKor(mp.completedAt)} 완수` : `${mNum}월 한 달 계획 완수`;
@@ -1715,6 +2278,8 @@
             time: '',
             title: mp.title,
             mainCat,
+            historyCat,
+            catStyle,
             badge,
             memo: '',
             photo: '',
@@ -2431,9 +2996,9 @@
               </select>
             </div>
             <div class="space-y-1">
-              <div class="text-[11px] font-bold text-zinc-500">직군 · 상태</div>
+              <div class="text-[11px] font-bold text-zinc-500">진단 트랙 (3트랙)</div>
               <select id="ob-job" class="w-full px-3 py-2.5 text-xs font-bold border border-zinc-300 rounded-xl bg-white">
-                ${Object.entries(JOB_GROUP_META).map(([k, v]) => `<option value="${k}" ${k === job ? 'selected' : ''}>${v.label}</option>`).join('')}
+                ${Object.entries(TRACK_META).map(([k, v]) => `<option value="${k}" ${k === normalizeTrackKey(job) ? 'selected' : ''}>${v.label}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -2458,9 +3023,10 @@
 
           <div class="grid grid-cols-2 gap-2">
             <div class="space-y-1">
-              <div class="text-[11px] font-bold text-zinc-500">현재 소속</div>
+              <div class="text-[11px] font-bold text-zinc-500">현재 소속 (미입력 가능)</div>
               <select id="ob-career" class="w-full px-3 py-2.5 text-xs font-bold border border-zinc-300 rounded-xl bg-white">
-                ${Object.entries(CAREER_LABELS).map(([k, v]) => `<option value="${k}" ${Number(k) === d.careerLevel ? 'selected' : ''}>${v}</option>`).join('')}
+                <option value="-1" ${d.careerLevel === null || d.careerLevel === undefined ? 'selected' : ''}>미입력</option>
+                ${Object.entries(CAREER_LABELS).map(([k, v]) => `<option value="${k}" ${d.careerLevel !== null && Number(k) === d.careerLevel ? 'selected' : ''}>${v}</option>`).join('')}
               </select>
             </div>
             <div class="space-y-1">
@@ -2575,9 +3141,10 @@
           d.heightCm = rawH > 0 ? clamp(rawH, 140, 210) : 0;
           d.weightKg = rawW > 0 ? clamp(rawW, 35, 150) : 0;
 
-          d.careerLevel = clamp(Number(careerEl.value), 0, 5);
+          const rawCar = Number(careerEl.value);
+          d.careerLevel = rawCar < 0 ? null : clamp(rawCar, 0, 5);
           d.careerYears = clamp(Number(yearsEl.value) || 0, 0, 30);
-          d.skillLevel = d.careerLevel <= 1 ? 1 : (d.careerYears >= 5 ? 4 : d.careerYears >= 3 ? 3 : 2);
+          d.skillLevel = (d.careerLevel === null || d.careerLevel <= 1) ? 1 : (d.careerYears >= 5 ? 4 : d.careerYears >= 3 ? 3 : 2);
 
           d.langType = langTypeEl.value;
           const lv = body.querySelector('#ob-langval').value;
@@ -2600,9 +3167,9 @@
           d.projectsCount = (d.achievements || []).length;
 
           if (certPreset === 'none') d.certs = [];
-          else if (certPreset === 'basic') d.certs = [{ id: 'c_ob1', name: '컴활 1급', tier: 1 }];
-          else if (certPreset === 'job') d.certs = [{ id: 'c_ob2', name: '공인민간·직무자격', tier: 2 }];
-          else if (certPreset === 'eng') d.certs = [{ id: 'c_ob3', name: '국가기술(기사) 자격증', tier: 3 }];
+          else if (certPreset === 'basic') d.certs = [{ id: 'c_ob1', code: 'com_1', name: CERT_MASTER.com_1.name, tier: CERT_MASTER.com_1.tier, category: CERT_MASTER.com_1.category }];
+          else if (certPreset === 'job') d.certs = [{ id: 'c_ob2', code: 'sqld', name: CERT_MASTER.sqld.name, tier: CERT_MASTER.sqld.tier, category: CERT_MASTER.sqld.category }];
+          else if (certPreset === 'eng') d.certs = [{ id: 'c_ob3', code: 'info_eng', name: CERT_MASTER.info_eng.name, tier: CERT_MASTER.info_eng.tier, category: CERT_MASTER.info_eng.category }];
 
           cleanDemo = !!(body.querySelector('#ob-clean-demo')?.checked);
           if (cleanDemo) {
@@ -2616,7 +3183,7 @@
           const scores = {};
           res.items.forEach(i => { scores[i.key] = i.score; });
           if (!Array.isArray(state.history) || state.history.length === 0) {
-            state.history = [{ id: 'h_init_' + Date.now(), date: getDateStr(0).slice(5).replace('-', '/'), note: '내 첫 스펙 측정', kind: 'milestone', scores, overall: res.overall }];
+            state.history = [{ id: 'h_init_' + Date.now(), date: getDateStr(0).slice(5).replace('-', '/'), note: '내 첫 스펙 측정', kind: 'milestone', scores, careerScore: res.careerScore, lifeScore: res.lifeScore, overall: res.careerScore }];
           } else {
             autoRecordSnapshot('빠른 스펙 재설정', 'milestone');
           }
@@ -2624,7 +3191,7 @@
           closeSheet();
           activeTab = 'forest';
           window.scrollTo({ top: 0, behavior: 'instant' });
-          showToast(`내 스펙 반영 완료! ${res.tier.name} 티어 · 상위 ${res.overallTopPct}%`);
+          showToast(`반영 완료! 커리어 ${res.careerScore.toFixed(1)}점(${res.tier.name}) · 라이프 ${res.lifeScore.toFixed(1)}점`);
           render();
         });
       });
@@ -2642,8 +3209,9 @@
       const isCert = g.type === 'cert';
       const isOpic = g.type === 'lang' && state.profile.langType === 'opic';
       const isJlpt = g.type === 'lang' && state.profile.langType === 'jlpt';
-      const defaultVal = isCert ? String(g.targetValue).split('|')[0] : g.targetValue;
-      let certTier = isCert ? clamp(Number(String(g.targetValue).split('|')[1]) || 2, 1, 4) : 2;
+      const rawDef = isCert ? String(g.targetValue).split('|')[0] : g.targetValue;
+      const defaultVal = (isCert && CERT_MASTER[rawDef]) ? CERT_MASTER[rawDef].name : rawDef;
+      let certTier = isCert ? clamp(Number(String(g.targetValue).split('|')[1]) || 3, 1, 5) : 3;
 
       let valueControlHtml = `
         <div class="space-y-1.5">
@@ -2663,8 +3231,8 @@
         `;
       } else if (isCert) {
         valueControlHtml += `
-          <div class="grid grid-cols-2 gap-1.5">
-            ${[1, 2, 3, 4].map(t => `<button type="button" data-cct="${t}" class="cct-btn py-2 rounded-xl border text-xs font-bold ${t === certTier ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-600 border-zinc-200'}">${CERT_TIER_LABEL[t]}</button>`).join('')}
+          <div class="grid grid-cols-5 gap-1">
+            ${[1, 2, 3, 4, 5].map(t => `<button type="button" data-cct="${t}" class="cct-btn py-2 rounded-xl border text-xs font-extrabold ${t === certTier ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-600 border-zinc-200'}">T${t}</button>`).join('')}
           </div>
         `;
       }
@@ -2727,26 +3295,32 @@
 
     function openBenchmarkSheet() {
       let tempAge = state.ageGroup;
-      let tempJob = state.jobGroup;
-      openSheet('비교군 설정', `
+      let tempTrack = normalizeTrackKey(state.jobGroup);
+      openSheet('진단 트랙 · 비교군 설정', `
         <div class="space-y-4">
           <div class="space-y-2">
-            <div class="text-xs font-bold text-zinc-500">연령대</div>
+            <div class="text-xs font-bold text-zinc-500">커리어 스펙 3개 트랙 (가중치 적용)</div>
+            <div class="space-y-2">
+              ${Object.entries(TRACK_META).map(([k, v]) => `
+                <button type="button" data-bm-job="${k}" class="bm-job-btn w-full p-3 rounded-2xl border text-left transition ${k === tempTrack ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-800 border-zinc-200'}">
+                  <div class="text-xs font-extrabold">${v.label}</div>
+                  <div class="text-[10px] mt-0.5 ${k === tempTrack ? 'text-white/85' : 'text-zinc-500'}">${v.desc}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-zinc-500">연령대 보정</div>
             <div class="grid grid-cols-2 gap-2">
               ${Object.entries(AGE_GROUP_META).map(([k, v]) => `
                 <button type="button" data-bm-age="${k}" class="bm-age-btn py-2.5 px-3 rounded-xl border text-xs font-bold ${k === tempAge ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-700 border-zinc-200'}">${v.label}</button>
               `).join('')}
             </div>
           </div>
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-zinc-500">직군</div>
-            <div class="grid grid-cols-2 gap-2">
-              ${Object.entries(JOB_GROUP_META).map(([k, v]) => `
-                <button type="button" data-bm-job="${k}" class="bm-job-btn py-2.5 px-3 rounded-xl border text-xs font-bold ${k === tempJob ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-700 border-zinc-200'}">${v.label}</button>
-              `).join('')}
-            </div>
+          <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200 text-[11px] text-zinc-600 leading-relaxed">
+            <strong>게이밍 방지 규칙:</strong> 커리어 4대 항목 중 미입력 1개 이하일 때만 N/A 제외 후 가중치를 재정규화하며, 2개 이상 미입력 시 0점으로 강제 합산됩니다.
           </div>
-          <button type="button" id="btn-save-bm" class="w-full py-3.5 rounded-2xl bg-brand-700 text-white text-sm font-extrabold tap-pop">비교군 적용</button>
+          <button type="button" id="btn-save-bm" class="w-full py-3.5 rounded-2xl bg-brand-700 text-white text-sm font-extrabold tap-pop">트랙 적용</button>
         </div>
       `, (body) => {
         body.querySelectorAll('.bm-age-btn').forEach(btn => {
@@ -2760,19 +3334,21 @@
         });
         body.querySelectorAll('.bm-job-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            tempJob = btn.dataset.bmJob;
+            tempTrack = btn.dataset.bmJob;
             body.querySelectorAll('.bm-job-btn').forEach(b => {
-              const on = b.dataset.bmJob === tempJob;
-              b.className = `bm-job-btn py-2.5 px-3 rounded-xl border text-xs font-bold ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-700 border-zinc-200'}`;
+              const on = b.dataset.bmJob === tempTrack;
+              b.className = `bm-job-btn w-full p-3 rounded-2xl border text-left transition ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-800 border-zinc-200'}`;
+              const sub = b.querySelector('div:last-child');
+              if (sub) sub.className = `text-[10px] mt-0.5 ${on ? 'text-white/85' : 'text-zinc-500'}`;
             });
           });
         });
         body.querySelector('#btn-save-bm').addEventListener('click', () => {
           state.ageGroup = tempAge;
-          state.jobGroup = tempJob;
+          state.jobGroup = tempTrack;
           saveState();
           closeSheet();
-          showToast(`${AGE_GROUP_META[tempAge].label} · ${JOB_GROUP_META[tempJob].label} 기준으로 변경됨`);
+          showToast(`${TRACK_META[tempTrack].label} 트랙 · ${AGE_GROUP_META[tempAge].label} 기준으로 변경됨`);
           render();
         });
       });
@@ -2824,11 +3400,12 @@
               : logs.map(w => `<div class="flex items-center justify-between text-xs py-1 border-t border-zinc-100"><span class="font-bold text-zinc-700 truncate">${escapeHtml(w.title)}</span><span class="text-[10px] text-zinc-400 shrink-0 ml-2">${w.date.slice(5).replace('-', '/')}</span></div>`).join('')}
           </div>`;
       } else if (key === 'career') {
+        const hasCar = p.careerLevel !== null && p.careerLevel !== undefined && Number(p.careerLevel) >= 0;
         detailHtml = `
           <div class="p-3.5 rounded-2xl bg-white border border-zinc-200 grid grid-cols-3 gap-2 text-center">
-            <div><div class="text-[10px] text-zinc-400 font-bold">직군</div><div class="text-xs font-extrabold text-zinc-900 mt-0.5">${res.jobMeta.label}</div></div>
-            <div><div class="text-[10px] text-zinc-400 font-bold">현재 소속</div><div class="text-xs font-extrabold text-zinc-900 mt-0.5">${CAREER_LABELS[p.careerLevel]}</div></div>
-            <div><div class="text-[10px] text-zinc-400 font-bold">경력</div><div class="text-xs font-extrabold text-brand-700 mt-0.5">${p.careerYears}년 (${SKILL_LABELS[p.skillLevel]})</div></div>
+            <div><div class="text-[10px] text-zinc-400 font-bold">트랙</div><div class="text-xs font-extrabold text-zinc-900 mt-0.5">${res.trackMeta.label}</div></div>
+            <div><div class="text-[10px] text-zinc-400 font-bold">현재 소속</div><div class="text-xs font-extrabold text-zinc-900 mt-0.5">${hasCar ? CAREER_LABELS[p.careerLevel] : '미입력'}</div></div>
+            <div><div class="text-[10px] text-zinc-400 font-bold">경력</div><div class="text-xs font-extrabold text-brand-700 mt-0.5">${hasCar ? `${p.careerYears}년 (${SKILL_LABELS[p.skillLevel]})` : '-'}</div></div>
           </div>`;
       } else if (key === 'projects') {
         const achs = p.achievements || [];
@@ -2840,31 +3417,38 @@
               : achs.map(a => `<div class="flex items-center gap-1.5 text-xs"><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${(ACH_TYPES[a.type] || ACH_TYPES.portfolio).pill}">${(ACH_TYPES[a.type] || ACH_TYPES.portfolio).label}</span><span class="font-bold text-zinc-800 truncate">${escapeHtml(a.title)}</span></div>`).join('')}
           </div>`;
       } else if (key === 'cert') {
+        const ce = res.certEval;
         detailHtml = `
-          <div class="p-3.5 rounded-2xl bg-white border border-zinc-200 space-y-2">
-            <div class="text-xs font-extrabold text-zinc-800">보유 자격증 (${p.certs.length}개 · ${res.certTotalPts}pt)</div>
-            ${p.certs.length === 0
+          <div class="p-3.5 rounded-2xl bg-white border border-zinc-200 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-extrabold text-zinc-800">
+              <span>보유 자격증 (${ce.annotated.length}개 · 유효 ${ce.effective.length}개)</span>
+              <span class="text-brand-700">${ce.score !== null ? `${ce.score}점` : '미입력'}</span>
+            </div>
+            ${ce.annotated.length === 0
               ? `<div class="text-xs text-zinc-400 py-1">등록된 자격증이 없습니다.</div>`
-              : `<div class="flex flex-wrap gap-1.5">${p.certs.map(c => `<span class="px-2.5 py-1 rounded-xl bg-brand-50 text-brand-900 text-xs font-bold">${escapeHtml(c.name)} <span class="text-[10px] opacity-70">${CERT_TIER_LABEL[c.tier] || ''}</span></span>`).join('')}</div>`}
+              : `<div class="flex flex-wrap gap-1.5">${ce.annotated.map(c => c.isSuperseded
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-zinc-100 text-zinc-400 border border-zinc-200 text-xs font-bold"><span>${escapeHtml(c.name)}</span><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-zinc-200/80 text-zinc-500">[상위 자격에 통합됨]</span></span>`
+                  : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-brand-50 text-brand-900 border border-brand-100 text-xs font-bold"><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-brand-700 text-white">T${c.tier}</span><span>${escapeHtml(c.name)}</span></span>`
+                ).join('')}</div>`}
           </div>`;
       } else if (key === 'lang') {
         detailHtml = `
           <div class="p-3.5 rounded-2xl bg-white border border-zinc-200 flex items-center justify-between text-xs">
             <div><div class="text-[10px] text-zinc-400 font-bold">등록 성적</div><div class="text-sm font-extrabold text-zinc-900 mt-0.5">${escapeHtml(res.lang.display)}</div></div>
-            <div class="text-right"><div class="text-[10px] text-zinc-400 font-bold">최근 공부</div><div class="text-xs font-extrabold text-sky-700 mt-0.5">주 ${res.wk.lang}회 어학 공부</div></div>
+            <div class="text-right"><div class="text-[10px] text-zinc-400 font-bold">적용 트랙 비중</div><div class="text-xs font-extrabold text-brand-700 mt-0.5">${Math.round(item.weight * 100)}%</div></div>
           </div>`;
       }
 
-      openSheet(`${item.label} 내역 및 분포`, `
+      openSheet(`${item.label} 내역 및 진단`, `
         <div class="space-y-3.5">
           <div class="p-4 rounded-2xl bg-brand-50/70 border border-brand-100 flex items-center justify-between">
             <div>
-              <div class="text-xs font-semibold text-zinc-500">현재 요약</div>
+              <div class="text-xs font-semibold text-zinc-500">${item.track === 'life' ? '라이프 컨디션 (50%)' : `${res.trackMeta.label} 트랙 (${item.bonusTag})`}</div>
               <div class="text-base font-extrabold text-zinc-900 mt-0.5">${escapeHtml(item.display)}</div>
             </div>
             <div class="text-right">
-              <div class="text-lg font-extrabold text-brand-700">상위 ${item.topPct}%</div>
-              <div class="text-[11px] font-semibold text-zinc-500">${item.score} / 100점</div>
+              <div class="text-lg font-extrabold text-brand-700">${item.isNA ? 'N/A' : `${item.score}점`}</div>
+              <div class="text-[11px] font-semibold text-zinc-500">${item.isNA ? '분모 제외' : item.isForcedZero ? '게이밍 방지 0점' : '/ 100점'}</div>
             </div>
           </div>
           ${detailHtml}
@@ -2898,14 +3482,17 @@
         const previewEl = document.getElementById('edit-live-preview');
         if (!previewEl) return;
         const nextRes = evaluateSpecs(draft, state.ageGroup, state.jobGroup);
-        const diff = +(nextRes.overall - baseRes.overall).toFixed(1);
+        const isLife = key === 'bmi' || key === 'physical' || key === 'fitness';
+        const curVal = isLife ? baseRes.lifeScore : baseRes.careerScore;
+        const nxtVal = isLife ? nextRes.lifeScore : nextRes.careerScore;
+        const diff = +(nxtVal - curVal).toFixed(1);
         const sign = diff > 0 ? `+${diff}` : `${diff}`;
         const badgeCls = diff > 0 ? 'text-emerald-700 bg-emerald-50' : diff < 0 ? 'text-amber-700 bg-amber-50' : 'text-zinc-600 bg-zinc-100';
         previewEl.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-zinc-500">반영 시 예상 변화</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-zinc-500">${isLife ? '라이프 컨디션 예상' : '커리어 스펙 예상'}</span>
             <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${badgeCls}">
-              ${nextRes.overall.toFixed(1)}점 (${sign}점) · 상위 ${nextRes.overallTopPct}%
+              ${nxtVal.toFixed(1)}점 (${sign}점)${!isLife ? ` · ${nextRes.tier.name}` : ` · ${nextRes.lifeStatus}`}
             </span>
           </div>
         `;
@@ -2980,8 +3567,9 @@
         innerHtml = `
           <div class="space-y-4">
             <div class="space-y-2">
-              <div class="text-xs font-bold text-zinc-500">소속 · 조직</div>
+              <div class="text-xs font-bold text-zinc-500">소속 · 조직 (미입력 선택 가능)</div>
               <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-cl="-1" class="edit-cl-btn py-2.5 px-2 rounded-xl border text-xs font-bold col-span-2">미입력 (N/A 또는 게이밍 방지 적용)</button>
                 ${Object.entries(CAREER_LABELS).map(([k, v]) => `<button type="button" data-cl="${k}" class="edit-cl-btn py-2.5 px-2 rounded-xl border text-xs font-bold">${v}</button>`).join('')}
               </div>
             </div>
@@ -3033,20 +3621,38 @@
         `;
       } else if (key === 'cert') {
         innerHtml = `
-          <div class="space-y-4">
-            <div id="edit-cert-chips" class="flex flex-wrap gap-2"></div>
-            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2.5">
-              <div class="text-xs font-bold text-zinc-600">주요 자격증 빠른 추가</div>
-              <div class="flex flex-wrap gap-1">
-                ${CERT_PRESETS.map((cp, i) => `<button type="button" data-cpre="${i}" class="cert-preset-btn px-2.5 py-1 rounded-lg bg-white border border-zinc-200 text-[11px] font-bold text-zinc-700 tap-pop">+ ${escapeHtml(cp.name)}</button>`).join('')}
+          <div class="space-y-3.5">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-zinc-800">내 보유 자격증</span>
+                <span id="edit-cert-score-summary" class="text-[11px] font-extrabold text-brand-700">미입력</span>
               </div>
-              <input id="inp-edit-cert-name" type="text" placeholder="직접 입력 (예: 변리사, 전기기사, ADsP)" class="w-full px-3.5 py-2.5 text-sm border border-zinc-300 rounded-xl bg-white focus:outline-none focus:border-brand-700" />
-              <div class="grid grid-cols-2 gap-1.5">
-                ${[1, 2, 3, 4].map(t => `<button type="button" data-ct="${t}" class="edit-ct-btn py-2 px-2 rounded-xl border text-left transition ${t === 2 ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-700 border-zinc-200'}"><div class="text-xs font-extrabold">${CERT_TIER_LABEL[t]}</div><div class="text-[10px] opacity-75 truncate">+${CERT_TIER_WEIGHT[t]}pt</div></button>`).join('')}
-              </div>
-              <div id="edit-cert-tier-desc" class="text-[11px] text-zinc-500">${CERT_TIER_DESC[2]}</div>
-              <button type="button" id="btn-add-draft-cert" class="w-full py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-extrabold tap-pop">보유 목록에 추가</button>
+              <div id="edit-cert-chips" class="flex flex-wrap gap-1.5"></div>
             </div>
+
+            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-zinc-800">공식 자격증 마스터 (50종 · 자동 중복 통합)</span>
+                <span class="text-[10px] font-bold text-zinc-500">Tier 1~5</span>
+              </div>
+              <input id="inp-master-cert-search" type="search" placeholder="자격증 검색 (예: 전기기사, SQLD, CPA, 소방...)" class="w-full px-3 py-2 text-xs font-semibold border border-zinc-300 rounded-xl bg-white focus:outline-none focus:border-brand-700" />
+              <div id="master-cert-cats" class="flex gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                ${CERT_CATEGORIES.map((cat, idx) => `<button type="button" data-mcat="${escapeHtml(cat)}" class="mcat-btn px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition ${idx === 0 ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-600 border-zinc-200'}">${escapeHtml(cat)}</button>`).join('')}
+              </div>
+              <div id="master-cert-list" class="max-h-52 overflow-y-auto space-y-1 pr-0.5"></div>
+            </div>
+
+            <details class="p-3 rounded-2xl bg-white border border-zinc-200">
+              <summary class="text-xs font-extrabold text-zinc-700 cursor-pointer select-none">+ 목록에 없는 자격증 직접 입력 (Tier 1~5)</summary>
+              <div class="mt-2.5 space-y-2">
+                <input id="inp-edit-cert-name" type="text" placeholder="자격증명 직접 입력 (예: 변리사, 관세사)" class="w-full px-3 py-2 text-xs border border-zinc-300 rounded-xl bg-white focus:outline-none focus:border-brand-700" />
+                <div class="grid grid-cols-5 gap-1">
+                  ${[1, 2, 3, 4, 5].map(t => `<button type="button" data-ct="${t}" class="edit-ct-btn py-1.5 rounded-xl border text-center transition ${t === 3 ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-700 border-zinc-200'}"><div class="text-xs font-extrabold">T${t}</div><div class="text-[9px] opacity-80">${TIER_BASE_SCORE[t]}/+${TIER_BONUS[t]}</div></button>`).join('')}
+                </div>
+                <div id="edit-cert-tier-desc" class="text-[11px] text-zinc-500">${CERT_TIER_DESC[3]}</div>
+                <button type="button" id="btn-add-draft-cert" class="w-full py-2 rounded-xl bg-zinc-900 text-white text-xs font-extrabold tap-pop">직접 입력 자격증 추가</button>
+              </div>
+            </details>
           </div>
         `;
       }
@@ -3095,9 +3701,11 @@
         } else if (key === 'career') {
           const inpYr = body.querySelector('#inp-edit-yr');
           const syncCareerUI = () => {
+            const curCl = (draft.careerLevel === null || draft.careerLevel === undefined) ? -1 : Number(draft.careerLevel);
             body.querySelectorAll('.edit-cl-btn').forEach(b => {
-              const on = Number(b.dataset.cl) === draft.careerLevel;
-              b.className = `edit-cl-btn py-2.5 px-2 rounded-xl border text-xs font-bold ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-700 border-zinc-200'}`;
+              const val = Number(b.dataset.cl);
+              const on = val === curCl;
+              b.className = `edit-cl-btn py-2.5 px-2 rounded-xl border text-xs font-bold ${val === -1 ? 'col-span-2 ' : ''}${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-700 border-zinc-200'}`;
             });
             body.querySelectorAll('.edit-sl-btn').forEach(b => {
               const on = Number(b.dataset.sl) === draft.skillLevel;
@@ -3106,7 +3714,11 @@
             inpYr.value = draft.careerYears;
             renderPreview();
           };
-          body.querySelectorAll('.edit-cl-btn').forEach(b => b.addEventListener('click', () => { draft.careerLevel = Number(b.dataset.cl); syncCareerUI(); }));
+          body.querySelectorAll('.edit-cl-btn').forEach(b => b.addEventListener('click', () => {
+            const v = Number(b.dataset.cl);
+            draft.careerLevel = v < 0 ? null : v;
+            syncCareerUI();
+          }));
           body.querySelectorAll('.edit-sl-btn').forEach(b => b.addEventListener('click', () => { draft.skillLevel = Number(b.dataset.sl); syncCareerUI(); }));
           body.querySelector('#step-yr-down').addEventListener('click', () => { draft.careerYears = clamp(draft.careerYears - 1, 0, 30); syncCareerUI(); });
           body.querySelector('#step-yr-up').addEventListener('click', () => { draft.careerYears = clamp(draft.careerYears + 1, 0, 30); syncCareerUI(); });
@@ -3218,71 +3830,157 @@
           body.querySelectorAll('.edit-lt-btn').forEach(b => b.addEventListener('click', () => { draft.langType = b.dataset.lt; syncLangUI(); }));
           syncLangUI();
         } else if (key === 'cert') {
-          let newTier = 2;
+          let newTier = 3;
+          let activeCat = '전체';
+          let searchQ = '';
           const chipsEl = body.querySelector('#edit-cert-chips');
+          const sumEl = body.querySelector('#edit-cert-score-summary');
           const descEl = body.querySelector('#edit-cert-tier-desc');
-          const renderDraftCerts = () => {
-            chipsEl.innerHTML = draft.certs.length === 0
-              ? `<span class="text-xs text-zinc-400">등록된 자격증이 없습니다.</span>`
-              : draft.certs.map(c => `
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-900 border border-brand-100 text-xs font-bold">
-                    <span>${escapeHtml(c.name)}</span>
-                    <span class="text-[10px] opacity-75">${CERT_TIER_LABEL[c.tier] || '직무'}</span>
-                    <button type="button" data-rm-c="${c.id}" class="rm-draft-cert text-zinc-400 hover:text-red-600 font-extrabold ml-0.5">×</button>
-                  </span>
-                `).join('');
-            chipsEl.querySelectorAll('.rm-draft-cert').forEach(b => {
+          const masterListEl = body.querySelector('#master-cert-list');
+          const searchInp = body.querySelector('#inp-master-cert-search');
+
+          const renderMasterList = () => {
+            const q = searchQ.trim().toLowerCase();
+            const ownedCodes = new Set(draft.certs.map(c => c.code).filter(Boolean));
+            const entries = Object.entries(CERT_MASTER).filter(([code, m]) => {
+              if (activeCat !== '전체' && m.category !== activeCat) return false;
+              if (q && !`${m.name} ${m.category} t${m.tier}`.toLowerCase().includes(q)) return false;
+              return true;
+            });
+            masterListEl.innerHTML = entries.length === 0
+              ? `<div class="py-4 text-center text-xs text-zinc-400">일치하는 자격증이 없습니다.</div>`
+              : entries.map(([code, m]) => {
+                  const owned = ownedCodes.has(code);
+                  return `
+                    <button type="button" data-mcode="${code}" class="master-cert-btn w-full px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition ${owned ? 'bg-brand-50 border-brand-500 text-brand-900' : 'bg-white border-zinc-200 text-zinc-800 hover:bg-zinc-50'}">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded ${owned ? 'bg-brand-700 text-white' : 'bg-zinc-100 text-zinc-700'}">T${m.tier}</span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold truncate">${escapeHtml(m.name)}</div>
+                          <div class="text-[10px] text-zinc-400">${escapeHtml(m.category)} · 기본 ${TIER_BASE_SCORE[m.tier]} / 추가 +${TIER_BONUS[m.tier]}</div>
+                        </div>
+                      </div>
+                      <span class="shrink-0 text-xs font-extrabold ${owned ? 'text-brand-700' : 'text-zinc-400'}">${owned ? '✓ 보유' : '+ 추가'}</span>
+                    </button>
+                  `;
+                }).join('');
+            masterListEl.querySelectorAll('.master-cert-btn').forEach(b => {
               b.addEventListener('click', () => {
-                draft.certs = draft.certs.filter(c => c.id !== b.dataset.rmC);
+                const code = b.dataset.mcode;
+                const m = CERT_MASTER[code];
+                if (!m) return;
+                const exists = draft.certs.some(c => c.code === code);
+                if (exists) {
+                  draft.certs = draft.certs.filter(c => c.code !== code);
+                } else {
+                  draft.certs.push({ id: 'c_' + code + '_' + Date.now().toString(36), code, name: m.name, tier: m.tier, category: m.category });
+                }
                 renderDraftCerts();
+                renderMasterList();
                 renderPreview();
               });
             });
           };
+
+          const renderDraftCerts = () => {
+            const ce = evaluateCerts(draft.certs);
+            if (ce.score === null) {
+              sumEl.textContent = '미입력 (0개)';
+            } else {
+              sumEl.textContent = `${ce.score}점 (기본 ${ce.base}${ce.bonusSum > 0 ? ` + 추가 ${ce.bonusSum}` : ''}${ce.capped ? ' · 99점 캡' : ''})`;
+            }
+            chipsEl.innerHTML = ce.annotated.length === 0
+              ? `<span class="text-xs text-zinc-400 py-1">아래 마스터 목록에서 보유 자격증을 선택해 주세요.</span>`
+              : ce.annotated.map(c => c.isSuperseded
+                  ? `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-100 text-zinc-400 border border-zinc-200 text-xs font-bold" title="${escapeHtml(c.supersededBy || '상위 자격')}에 통합됨">
+                      <span>${escapeHtml(c.name)}</span>
+                      <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-zinc-200/80 text-zinc-500">[상위 자격에 통합됨]</span>
+                      <button type="button" data-rm-c="${c.id}" class="rm-draft-cert text-zinc-400 hover:text-red-600 font-extrabold ml-0.5">×</button>
+                    </span>
+                  `
+                  : `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-brand-50 text-brand-900 border border-brand-100 text-xs font-bold">
+                      <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-brand-700 text-white">T${c.tier}</span>
+                      <span>${escapeHtml(c.name)}</span>
+                      <button type="button" data-rm-c="${c.id}" class="rm-draft-cert text-zinc-400 hover:text-red-600 font-extrabold ml-0.5">×</button>
+                    </span>
+                  `
+                ).join('');
+            chipsEl.querySelectorAll('.rm-draft-cert').forEach(b => {
+              b.addEventListener('click', () => {
+                draft.certs = draft.certs.filter(c => c.id !== b.dataset.rmC);
+                renderDraftCerts();
+                renderMasterList();
+                renderPreview();
+              });
+            });
+          };
+
+          body.querySelectorAll('.mcat-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              activeCat = b.dataset.mcat;
+              body.querySelectorAll('.mcat-btn').forEach(x => {
+                const on = x.dataset.mcat === activeCat;
+                x.className = `mcat-btn px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-600 border-zinc-200'}`;
+              });
+              renderMasterList();
+            });
+          });
+          searchInp.addEventListener('input', e => {
+            searchQ = e.target.value;
+            renderMasterList();
+          });
+
           body.querySelectorAll('.edit-ct-btn').forEach(b => {
             b.addEventListener('click', () => {
               newTier = Number(b.dataset.ct);
               descEl.textContent = CERT_TIER_DESC[newTier] || '';
               body.querySelectorAll('.edit-ct-btn').forEach(x => {
                 const on = Number(x.dataset.ct) === newTier;
-                x.className = `edit-ct-btn py-2 px-2 rounded-xl border text-left transition ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-700 border-zinc-200'}`;
+                x.className = `edit-ct-btn py-1.5 rounded-xl border text-center transition ${on ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-700 border-zinc-200'}`;
               });
-            });
-          });
-          body.querySelectorAll('.cert-preset-btn').forEach(b => {
-            b.addEventListener('click', () => {
-              const cp = CERT_PRESETS[Number(b.dataset.cpre)];
-              if (draft.certs.some(c => c.name === cp.name)) { showToast(`이미 '${cp.name}'이(가) 등록되어 있어요.`); return; }
-              draft.certs.push({ id: 'c_' + Date.now() + Math.random().toString(36).slice(2, 4), name: cp.name, tier: cp.tier });
-              renderDraftCerts();
-              renderPreview();
             });
           });
           body.querySelector('#btn-add-draft-cert').addEventListener('click', () => {
             const nameInp = body.querySelector('#inp-edit-cert-name');
             const name = nameInp.value.trim();
             if (!name) { showToast('자격증 이름을 입력해 주세요.'); return; }
-            draft.certs.push({ id: 'c_' + Date.now(), name, tier: newTier });
+            const exactCode = Object.keys(CERT_MASTER).find(k => CERT_MASTER[k].name === name);
+            if (exactCode) {
+              const m = CERT_MASTER[exactCode];
+              if (!draft.certs.some(c => c.code === exactCode)) {
+                draft.certs.push({ id: 'c_' + exactCode + '_' + Date.now().toString(36), code: exactCode, name: m.name, tier: m.tier, category: m.category });
+              }
+            } else {
+              draft.certs.push({ id: 'c_' + Date.now(), code: null, name, tier: newTier, category: '직접 입력' });
+            }
             nameInp.value = '';
             renderDraftCerts();
+            renderMasterList();
             renderPreview();
           });
           renderDraftCerts();
+          renderMasterList();
         }
 
         renderPreview();
 
         body.querySelector('#btn-commit-spec').addEventListener('click', () => {
-          const before = baseRes.overall;
+          const isLife = key === 'bmi' || key === 'physical' || key === 'fitness';
+          const beforeVal = isLife ? baseRes.lifeScore : baseRes.careerScore;
           state.profile = draft;
           state.onboarded = true;
           const afterRes = evaluateSpecs(state.profile, state.ageGroup, state.jobGroup);
-          const diff = +(afterRes.overall - before).toFixed(1);
-          if (Math.abs(diff) >= 0.1) autoRecordSnapshot(`[스펙 갱신] ${titles[key]} (${diff >= 0 ? '+' : ''}${diff}점)`, 'edit');
+          const afterVal = isLife ? afterRes.lifeScore : afterRes.careerScore;
+          const diff = +(afterVal - beforeVal).toFixed(1);
+          if (Math.abs(diff) >= 0.1) autoRecordSnapshot(`[${isLife ? '라이프' : '커리어'} 갱신] ${titles[key]} (${diff >= 0 ? '+' : ''}${diff}점)`, 'edit');
           saveState();
           closeSheet();
           vibrate(20);
-          showToast(diff > 0 ? `스펙 반영 완료! +${diff}점 상승 (${afterRes.tier.name})` : `스펙을 업데이트했습니다. (${afterRes.overall.toFixed(1)}점)`);
+          showToast(isLife
+            ? `라이프 컨디션 업데이트! ${afterRes.lifeScore.toFixed(1)}점 (${afterRes.lifeStatus})`
+            : (diff > 0 ? `커리어 스펙 +${diff}점 상승! (${afterRes.careerScore.toFixed(1)}점 · ${afterRes.tier.name})` : `커리어 스펙을 업데이트했습니다. (${afterRes.careerScore.toFixed(1)}점)`));
           render();
         });
       });
@@ -3340,12 +4038,13 @@
     function openShareSheet() {
       const res = evaluateSpecs(state.profile, state.ageGroup, state.jobGroup);
       const first = state.history[0];
-      const diff = first ? +(res.overall - first.overall).toFixed(1) : 0;
+      const firstCar = first ? (first.careerScore ?? first.overall ?? 0) : 0;
+      const diff = first ? +(res.careerScore - firstCar).toFixed(1) : 0;
       const shareText = [
-        `[SPEC FOREST · ${res.ageMeta.label} ${res.jobMeta.label}]`,
-        `티어: ${res.tier.name} (상위 ${res.overallTopPct}% · ${res.overall}점)`,
-        `첫 기록 대비: ${diff >= 0 ? '+' : ''}${diff}점 성장`,
-        res.items.map(i => `${i.label} 상위 ${i.topPct}%`).join(' / ')
+        `[SPEC FOREST · ${res.trackMeta.label} 트랙]`,
+        `커리어 스펙: ${res.careerScore.toFixed(1)}점 (${res.tier.name} · 첫 기록 대비 ${diff >= 0 ? '+' : ''}${diff}점)`,
+        `라이프 컨디션: ${res.lifeScore.toFixed(1)}점 (${res.lifeStatus})`,
+        `성장 모멘텀: ${res.momentum.badgeText} (최근 7일 ${res.momentum.recent7ActiveDays}일 실천)`
       ].join('\n');
 
       openSheet('내 성장 카드 공유', `
@@ -3353,18 +4052,20 @@
           <div class="p-5 rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 text-white space-y-3">
             <div class="flex items-center justify-between text-[11px] font-bold text-white/75">
               <span>SPEC FOREST</span>
-              <span>${res.ageMeta.label} · ${res.jobMeta.label}</span>
+              <span>${res.trackMeta.label} 트랙</span>
             </div>
-            <div>
-              <div class="text-xs font-extrabold text-emerald-200">${res.tier.name} TIER</div>
-              <div class="text-3xl font-extrabold mt-0.5">상위 ${res.overallTopPct}%</div>
-              <div class="text-xs text-white/80 mt-1">종합 ${res.overall.toFixed(1)}점 · 첫 기록 대비 ${diff >= 0 ? '+' : ''}${diff}점</div>
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-[#FFCE00]">커리어 스펙 · ${res.tier.name}</div>
+                <div class="text-3xl font-extrabold mt-0.5">${res.careerScore.toFixed(1)}점</div>
+                <div class="text-[11px] text-white/80 mt-0.5">라이프 컨디션 ${res.lifeScore.toFixed(1)}점 · ${res.momentum.badgeText}</div>
+              </div>
             </div>
             <div class="grid grid-cols-3 gap-1.5 pt-2">
               ${res.items.map(i => `
                 <div class="p-2 rounded-xl bg-white/10 text-center">
                   <div class="text-[10px] text-white/75">${i.label}</div>
-                  <div class="text-xs font-extrabold mt-0.5">상위 ${i.topPct}%</div>
+                  <div class="text-xs font-extrabold mt-0.5">${i.isNA ? 'N/A' : `${i.score}점`}</div>
                 </div>
               `).join('')}
             </div>
@@ -3663,6 +4364,9 @@
         const done = tasks.filter(t => t.done).length;
         const isSelected = c.ds === selectedDate;
         const isToday = c.ds === todayDs;
+        const dow = parseDateStr(c.ds).getDay();
+        const holidayName = getKoreanHoliday(c.ds);
+        const holidayShort = getShortHolidayLabel(holidayName);
 
         let dotHtml = '<span class="w-1 h-1 rounded-full bg-transparent"></span>';
         if (total > 0) {
@@ -3671,18 +4375,32 @@
           else dotHtml = `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white/50' : 'bg-zinc-300'}"></span>`;
         }
 
-        const btnCls = isSelected
-          ? 'bg-brand-700 text-white shadow-xs'
-          : isToday
-            ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-500/60'
-            : c.inMonth
-              ? 'text-zinc-800 hover:bg-zinc-100'
-              : 'text-zinc-300 hover:bg-zinc-50';
+        let btnCls = '';
+        if (isSelected) {
+          btnCls = 'bg-brand-700 text-white shadow-xs';
+        } else if (isToday) {
+          btnCls = holidayName
+            ? 'bg-[#FFF1F2] text-[#E11D48] ring-1 ring-[#FB7185]'
+            : 'bg-brand-50 text-brand-800 ring-1 ring-brand-500/60';
+        } else if (!c.inMonth) {
+          btnCls = holidayName ? 'text-rose-300 hover:bg-zinc-50' : 'text-zinc-300 hover:bg-zinc-50';
+        } else if (holidayName) {
+          btnCls = 'text-[#E11D48] bg-[#FFF1F2]/70 hover:bg-[#FFE4E6]';
+        } else if (dow === 0) {
+          btnCls = 'text-rose-500 hover:bg-zinc-100';
+        } else if (dow === 6) {
+          btnCls = 'text-sky-600 hover:bg-zinc-100';
+        } else {
+          btnCls = 'text-zinc-800 hover:bg-zinc-100';
+        }
 
         return `
-          <button type="button" data-pick-ds="${c.ds}" class="cal-day-btn h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 tap-pop transition ${btnCls}">
+          <button type="button" data-pick-ds="${c.ds}" title="${holidayName ? escapeHtml(holidayName) : ''}" class="cal-day-btn h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 px-0.5 tap-pop transition ${btnCls}">
             <span class="text-xs font-extrabold leading-none">${c.day}</span>
-            ${dotHtml}
+            ${holidayShort
+              ? `<span class="text-[8px] font-extrabold leading-none truncate max-w-full ${isSelected ? 'text-[#FFCE00]' : 'text-[#E11D48]'}">${escapeHtml(holidayShort)}</span>`
+              : dotHtml}
+            ${holidayShort && total > 0 ? dotHtml : ''}
           </button>
         `;
       }).join('');
@@ -3693,6 +4411,28 @@
           render();
         });
       });
+
+      const holStrip = document.getElementById('calendar-month-holidays');
+      if (holStrip) {
+        const monthHols = getHolidaysInMonth(y, m + 1);
+        if (monthHols.length === 0) {
+          holStrip.classList.add('hidden');
+          holStrip.innerHTML = '';
+        } else {
+          holStrip.classList.remove('hidden');
+          holStrip.innerHTML = `<span class="text-[10px] font-extrabold text-[#E11D48] shrink-0">공휴일</span>` + monthHols.map(h => `
+            <button type="button" data-hol-ds="${h.ds}" class="hol-jump-btn shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border transition tap-pop ${h.ds === selectedDate ? 'bg-[#E11D48] text-white border-[#E11D48]' : 'bg-[#FFF1F2] text-[#E11D48] border-[#FECDD3] hover:bg-[#FFE4E6]'}">
+              ${m + 1}.${h.day} ${escapeHtml(h.name)}
+            </button>
+          `).join('');
+          holStrip.querySelectorAll('.hol-jump-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              selectedDate = b.dataset.holDs;
+              render();
+            });
+          });
+        }
+      }
     }
 
     // Render Monthly Plan Card for selectedDate's month
@@ -4004,6 +4744,16 @@
       const todayDs = getDateStr(0);
       const rel = selectedDate === todayDs ? ' · 오늘' : selectedDate === getDateStr(-1) ? ' · 어제' : selectedDate === getDateStr(1) ? ' · 내일' : '';
       document.getElementById('selected-date-label').textContent = `${dObj.getMonth() + 1}월 ${dObj.getDate()}일 (${dayNames[dObj.getDay()]})${rel}`;
+      const selHol = getKoreanHoliday(selectedDate);
+      const selHolEl = document.getElementById('selected-date-holiday-badge');
+      if (selHolEl) {
+        if (selHol) {
+          selHolEl.textContent = `공휴일 · ${selHol}`;
+          selHolEl.classList.remove('hidden');
+        } else {
+          selHolEl.classList.add('hidden');
+        }
+      }
 
       const allTasks = getTasksForDate(selectedDate);
       const doneCount = allTasks.filter(t => t.done).length;
@@ -4141,29 +4891,35 @@
       }
     }
 
-    // Render Tab 2: Forest
+    // Render Tab 3: Forest (2-Track 분리 + 모멘텀 배지)
     function renderForest(res) {
       const first = state.history[0];
-      const diff = first ? +(res.overall - first.overall).toFixed(1) : 0;
+      const firstCar = first ? (first.careerScore ?? first.overall ?? 0) : 0;
+      const diff = first ? +(res.careerScore - firstCar).toFixed(1) : 0;
 
+      // 3. 성장 모멘텀 배지 (진단 점수 미합산)
+      document.getElementById('forest-momentum-badge').textContent = res.momentum.badgeText;
+      document.getElementById('forest-momentum-sub').textContent = `최근 7일 ${res.momentum.recent7ActiveDays}일 실천 (공부 ${res.momentum.recent7StudyCount}회) · 진단 점수 미합산`;
+
+      // 1. Track 1: 커리어 스펙
       document.getElementById('forest-tier-name').textContent = res.tier.name;
       document.getElementById('forest-growth-badge').textContent = `첫 기록 대비 ${diff >= 0 ? '+' : ''}${diff}점`;
-      document.getElementById('forest-top-pct').textContent = `상위 ${res.overallTopPct}%`;
-      document.getElementById('forest-score').textContent = `${res.overall.toFixed(1)}점`;
-      const gapAnchor = sessionGapDays >= 3 ? ` · ${sessionGapDays}일 만의 복귀 1일차` : '';
-      document.getElementById('forest-weekly-summary').textContent = `운동 ${res.wk.hasFitRecord ? `상위 ${res.wk.fitTopPct}%` : '측정 중'} · 공부 ${res.wk.hasStudyRecord ? `상위 ${res.wk.studyTopPct}%` : '측정 중'}${gapAnchor}`;
+      document.getElementById('forest-score').textContent = `${res.careerScore.toFixed(1)}점`;
+      document.getElementById('forest-top-pct').textContent = `상위 ${res.careerTopPct}%`;
+      const w = res.trackMeta.weights;
+      document.getElementById('forest-track-weights').textContent = `${res.trackMeta.label} 트랙 · 자격 ${Math.round(w.cert*100)}% · 어학 ${Math.round(w.lang*100)}% · 실적 ${Math.round(w.projects*100)}% · 소속 ${Math.round(w.career*100)}%`;
 
-      const liveEl = document.getElementById('forest-live-practice');
-      if (res.wk.fitness > 0 || res.totalPracticeBonus > 0) {
-        liveEl.classList.remove('hidden');
-        document.getElementById('forest-live-practice-text').textContent = `운동 상위 ${res.wk.fitTopPct}%(월 ${res.wk.monthFit}회) · 공부 상위 ${res.wk.studyTopPct}%(월 ${res.wk.monthStudy}회) 반영 중`;
+      const agNotice = document.getElementById('forest-antigaming-notice');
+      if (res.antiGaming.mode !== 'complete') {
+        agNotice.classList.remove('hidden');
+        document.getElementById('forest-antigaming-text').textContent = res.antiGaming.text;
       } else {
-        liveEl.classList.add('hidden');
+        agNotice.classList.add('hidden');
       }
 
       if (res.nextTier) {
-        const gap = +(res.nextTier.min - res.overall).toFixed(1);
-        const pct = clamp(Math.round(((res.overall - res.tier.min) / (res.nextTier.min - res.tier.min)) * 100), 6, 98);
+        const gap = +(res.nextTier.min - res.careerScore).toFixed(1);
+        const pct = clamp(Math.round(((res.careerScore - res.tier.min) / (res.nextTier.min - res.tier.min)) * 100), 6, 98);
         document.getElementById('forest-next-label').textContent = `${res.nextTier.name} 티어까지`;
         document.getElementById('forest-next-gap').textContent = `-${gap}점 남음`;
         document.getElementById('forest-next-bar').style.width = `${pct}%`;
@@ -4173,27 +4929,51 @@
         document.getElementById('forest-next-bar').style.width = '100%';
       }
 
+      // 2. Track 2: 라이프 컨디션 (50:50 루브릭)
+      document.getElementById('forest-life-score').textContent = `${res.lifeScore.toFixed(1)}점`;
+      document.getElementById('forest-life-status').textContent = res.lifeStatus;
+      document.getElementById('forest-life-bar').style.width = `${clamp(res.lifeScore, 0, 100)}%`;
+      document.getElementById('forest-life-bmi-val').textContent = res.bmiRes.hasBody ? `${res.bmiRes.score}점` : '미입력(0점)';
+      document.getElementById('forest-life-fit-val').textContent = `${res.fit.score}점`;
+      const gapAnchor = sessionGapDays >= 3 ? ` · ${sessionGapDays}일 만의 복귀` : '';
+      document.getElementById('forest-weekly-summary').textContent = `최근 7일 운동 ${res.wk.fitness}회${gapAnchor}`;
+
       const fastest = computeFastestAction(state.profile, state.ageGroup, state.jobGroup, res);
       document.getElementById('forest-fastest-text').textContent = fastest.text;
       document.getElementById('btn-fastest-path').onclick = () => { if (fastest.rec) openCustomGoalSheet(fastest.rec); };
 
-      const gridEl = document.getElementById('forest-grid');
-      gridEl.innerHTML = res.items.map(it => `
-        <button type="button" data-area-key="${it.key}" class="area-card card p-3.5 text-left space-y-2 hover:border-brand-500 tap-pop transition">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-xs font-extrabold text-zinc-900">${it.label}</span>
-            <span class="text-[11px] font-extrabold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">상위 ${it.topPct}%</span>
-          </div>
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] font-semibold text-zinc-500 truncate">${escapeHtml(it.display)}</span>
-            ${it.bonusTag ? `<span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">${it.bonusTag}</span>` : ''}
-          </div>
-          <div class="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
-            <div class="h-full bg-brand-500 rounded-full" style="width:${it.score}%"></div>
-          </div>
-        </button>
-      `).join('');
-      gridEl.querySelectorAll('.area-card').forEach(btn => {
+      const renderCard = (it) => {
+        const badgeCls = it.isNA
+          ? 'text-zinc-500 bg-zinc-100'
+          : it.isForcedZero
+            ? 'text-rose-700 bg-rose-50'
+            : it.track === 'life'
+              ? 'text-[#8A5A00] bg-[#FFF4CC]'
+              : 'text-brand-700 bg-brand-50';
+        const barCls = it.isNA ? 'bg-zinc-300' : it.track === 'life' ? 'bg-[#FFCE00]' : 'bg-brand-500';
+        return `
+          <button type="button" data-area-key="${it.key}" class="area-card card p-3.5 text-left space-y-2 hover:border-brand-500 tap-pop transition ${it.isNA ? 'opacity-75' : ''}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-zinc-900">${it.label}</span>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${badgeCls}">${it.isNA ? 'N/A' : `${it.score}점`}</span>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-semibold text-zinc-500 truncate">${escapeHtml(it.display)}</span>
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${it.isForcedZero ? 'text-rose-700 bg-rose-50' : 'text-zinc-500 bg-zinc-100'}">${it.bonusTag}</span>
+            </div>
+            <div class="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${barCls}" style="width:${it.isNA ? 0 : it.score}%"></div>
+            </div>
+          </button>
+        `;
+      };
+
+      const careerGrid = document.getElementById('forest-career-grid');
+      careerGrid.innerHTML = res.careerItems.map(renderCard).join('');
+      const lifeGrid = document.getElementById('forest-life-grid');
+      lifeGrid.innerHTML = res.lifeItems.map(renderCard).join('');
+
+      document.querySelectorAll('#tab-forest .area-card').forEach(btn => {
         btn.addEventListener('click', () => openAreaDetailSheet(btn.dataset.areaKey));
       });
 
@@ -4214,7 +4994,7 @@
             <div class="font-bold text-zinc-800 truncate">${escapeHtml(h.note)}</div>
             <div class="text-[10px] text-zinc-400 mt-0.5">${escapeHtml(h.date)}</div>
           </div>
-          <span class="font-extrabold text-brand-700 shrink-0">${h.overall.toFixed(1)}점</span>
+          <span class="font-extrabold text-brand-700 shrink-0">커리어 ${(h.careerScore ?? h.overall ?? 0).toFixed(1)} · 라이프 ${(h.lifeScore ?? 0).toFixed(1)}</span>
         </div>
       `).join('');
     }
@@ -4228,7 +5008,7 @@
         ctx.classList.add('hidden');
         if (fallbackEl) {
           fallbackEl.classList.remove('hidden');
-          const ptsArr = [...state.history.map(h => Number(h.overall) || 0), res.overall];
+          const ptsArr = [...state.history.map(h => Number(h.careerScore ?? h.overall) || 0), res.careerScore];
           const best = Math.max(...ptsArr);
           const svgPts = ptsArr.length >= 2
             ? ptsArr.map((v, i) => `${Math.round((i / (ptsArr.length - 1)) * 280 + 10)},${Math.max(6, Math.min(74, Math.round(70 - (v / 100) * 58)))}`).join(' ')
@@ -4236,7 +5016,7 @@
           fallbackEl.innerHTML = `
             <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2">
               <div class="flex items-center justify-between text-xs font-bold text-zinc-600">
-                <span>오프라인 성장 요약 (${ptsArr.length}회)</span>
+                <span>커리어 스펙 추이 (${ptsArr.length}회)</span>
                 <span class="text-brand-700">최고 ${best.toFixed(1)}점</span>
               </div>
               ${svgPts ? `<svg viewBox="0 0 300 80" class="w-full h-24 overflow-visible"><polyline fill="none" stroke="#0061EF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${svgPts}" /></svg>` : '<div class="text-xs text-zinc-400">기록이 2회 이상 쌓이면 성장 곡선이 표시돼요.</div>'}
@@ -4249,15 +5029,22 @@
 
       if (chartMode === 'line') {
         const labels = [...state.history.map(h => h.date), '현재'];
-        const scores = [...state.history.map(h => h.overall), res.overall];
+        const careerScores = [...state.history.map(h => h.careerScore ?? h.overall ?? 0), res.careerScore];
+        const lifeScores = [...state.history.map(h => h.lifeScore ?? 0), res.lifeScore];
         unifiedChart = new Chart(ctx, {
           type: 'line',
           data: {
             labels,
-            datasets: [{
-              label: '종합 스펙', data: scores, borderColor: '#0061EF',
-              backgroundColor: 'rgba(0, 97, 239, 0.10)', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#FFFFFF', pointBorderColor: '#0061EF'
-            }]
+            datasets: [
+              {
+                label: '커리어 스펙', data: careerScores, borderColor: '#0061EF',
+                backgroundColor: 'rgba(0, 97, 239, 0.10)', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#FFFFFF', pointBorderColor: '#0061EF'
+              },
+              {
+                label: '라이프 컨디션', data: lifeScores, borderColor: '#D97706',
+                backgroundColor: 'rgba(255, 206, 0, 0.12)', fill: false, tension: 0.35, borderWidth: 2, borderDash: [4, 3], pointRadius: 3.5, pointBackgroundColor: '#FFFFFF', pointBorderColor: '#D97706'
+              }
+            ]
           },
           options: {
             responsive: true, maintainAspectRatio: false,
@@ -4265,13 +5052,13 @@
               y: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 10 }, color: '#6B6863' }, grid: { color: '#EDE8E4' } },
               x: { ticks: { font: { size: 10 }, color: '#6B6863' }, grid: { display: false } }
             },
-            plugins: { legend: { display: false } }
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 }, color: '#44423F' } } }
           }
         });
       } else {
         const first = state.history[0];
         const firstData = first
-          ? [first.scores.bmi, first.scores.fitness, first.scores.career, first.scores.projects ?? 30, first.scores.cert, first.scores.lang ?? 50]
+          ? res.items.map(i => (first.scores && first.scores[i.key] !== undefined ? first.scores[i.key] : 0))
           : res.items.map(i => i.score);
         unifiedChart = new Chart(ctx, {
           type: 'radar',
@@ -4411,8 +5198,8 @@
         recs.push({ type: 'lang', title: `TOEIC ${nt}점 돌파`, targetValue: nt });
       }
       recs.push({ type: 'projects', title: '포트폴리오·공모전 1건 완성', targetValue: '포트폴리오 완성|portfolio' });
-      recs.push({ type: 'cert', title: '국가기술(기사) 자격 취득', targetValue: '국가기술기사|3' });
-      recs.push({ type: 'cert', title: '공인민간·직무자격(SQLD 등) 취득', targetValue: 'SQLD|2' });
+      recs.push({ type: 'cert', title: '정보처리기사 (T4) 취득', targetValue: 'info_eng|4' });
+      recs.push({ type: 'cert', title: 'SQLD (T2) 취득', targetValue: 'sqld|2' });
 
       const recEl = document.getElementById('rec-goals-chips');
       recEl.innerHTML = recs.slice(0, 3).map((r, idx) => `
@@ -4437,8 +5224,8 @@
         });
       });
 
-      document.getElementById('btn-open-benchmark-2').textContent = `${res.ageMeta.label} · ${res.jobMeta.label}`;
-      const rows = res.items.map(it => ({ key: it.key, label: it.label, val: it.display, badge: `상위 ${it.topPct}%` }));
+      document.getElementById('btn-open-benchmark-2').textContent = `${res.trackMeta.label} · ${res.ageMeta.label}`;
+      const rows = res.items.map(it => ({ key: it.key, label: it.label, val: it.display, badge: it.isNA ? 'N/A' : `${it.score}점` }));
       const profEl = document.getElementById('spec-profile-list');
       profEl.innerHTML = rows.map(r => `
         <button type="button" data-edit-spec="${r.key}" class="edit-spec-row w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-50 tap-pop transition text-left">
@@ -4463,14 +5250,15 @@
       const allItems = collectCompletedHistory();
       const dailyCnt = allItems.filter(x => x.kind === 'daily').length;
       const monthlyCnt = allItems.filter(x => x.kind === 'monthly').length;
-      const fitCnt = allItems.filter(x => x.mainCat === 'fitness').length;
-      const studyCnt = allItems.filter(x => x.mainCat === 'study').length;
-      const personalCnt = allItems.filter(x => x.mainCat === 'personal').length;
+      const personalCnt = allItems.filter(x => x.historyCat === 'personal').length;
+      const studyCnt = allItems.filter(x => x.historyCat === 'study').length;
+      const certCnt = allItems.filter(x => x.historyCat === 'cert').length;
+      const fitCnt = allItems.filter(x => x.historyCat === 'fitness').length;
 
       const q = historySearchQuery.trim().toLowerCase();
       const filtered = allItems.filter(x => {
         if (historyKindFilter !== 'all' && x.kind !== historyKindFilter) return false;
-        if (historyCatFilter !== 'all' && x.mainCat !== historyCatFilter) return false;
+        if (historyCatFilter !== 'all' && x.historyCat !== historyCatFilter) return false;
         if (q) {
           const hay = `${x.title} ${x.memo} ${x.badge.label} ${x.dateLabel}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -4498,10 +5286,11 @@
         { id: 'monthly', label: `한 달 계획 ${monthlyCnt}` }
       ];
       const catBtns = [
-        { id: 'all', label: '전체 영역' },
-        { id: 'fitness', label: `운동 ${fitCnt}` },
-        { id: 'study', label: `공부 ${studyCnt}` },
-        { id: 'personal', label: `개인일정 ${personalCnt}` }
+        { id: 'all', label: '전체 영역', activeCls: 'bg-brand-700 text-white border-brand-700', dotCls: '' },
+        { id: 'personal', label: `일정·약속 ${personalCnt}`, activeCls: HISTORY_CAT_STYLE.personal.chipActive, dotCls: HISTORY_CAT_STYLE.personal.dotCls },
+        { id: 'study', label: `공부 ${studyCnt}`, activeCls: HISTORY_CAT_STYLE.study.chipActive, dotCls: HISTORY_CAT_STYLE.study.dotCls },
+        { id: 'cert', label: `자격증 ${certCnt}`, activeCls: HISTORY_CAT_STYLE.cert.chipActive, dotCls: HISTORY_CAT_STYLE.cert.dotCls },
+        { id: 'fitness', label: `운동 ${fitCnt}`, activeCls: HISTORY_CAT_STYLE.fitness.chipActive, dotCls: HISTORY_CAT_STYLE.fitness.dotCls }
       ];
 
       const listHtml = groups.length ? groups.map(g => `
@@ -4511,19 +5300,21 @@
             <span class="text-[11px] font-bold text-zinc-400">${g.items.length}건 완수</span>
           </div>
           <div class="space-y-2">
-            ${g.items.map(item => `
-              <div class="card p-3.5 ${item.kind === 'monthly' ? 'bg-amber-50/40 border-amber-200/70' : ''} flex items-start gap-2.5">
-                <div class="w-5 h-5 rounded-full ${item.kind === 'monthly' ? 'bg-amber-500' : 'bg-brand-600'} text-white flex items-center justify-center shrink-0 mt-0.5">
+            ${g.items.map(item => {
+              const cs = item.catStyle || HISTORY_CAT_STYLE.personal;
+              return `
+              <div class="card p-3.5 ${cs.borderCls} ${item.kind === 'monthly' ? 'bg-amber-50/40 border-amber-200/70' : ''} flex items-start gap-2.5">
+                <div class="w-5 h-5 rounded-full ${item.kind === 'monthly' ? 'bg-amber-500' : cs.checkBg} text-white flex items-center justify-center shrink-0 mt-0.5">
                   <i data-lucide="check" class="w-3 h-3"></i>
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${item.kind === 'monthly' ? 'bg-amber-100 text-amber-800' : 'bg-brand-50 text-brand-700'}">${item.kind === 'monthly' ? '한 달 계획' : (item.isRoutine ? '반복 일정' : '일일 일정')}</span>
-                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-zinc-500">
-                      <span class="w-1.5 h-1.5 rounded-full ${item.badge.dot}"></span>${escapeHtml(item.badge.label)}
+                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${item.kind === 'monthly' ? 'bg-amber-100 text-amber-800' : 'bg-zinc-100 text-zinc-600'}">${item.kind === 'monthly' ? '한 달 계획' : (item.isRoutine ? '반복 일정' : '일일 일정')}</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${cs.badgeCls}">
+                      <span class="w-1.5 h-1.5 rounded-full ${cs.dotCls}"></span>${escapeHtml(item.badge.label)}
                     </span>
                   </div>
-                  <div class="text-[13px] font-extrabold text-zinc-900 mt-1 break-words">${escapeHtml(item.title)}</div>
+                  <div class="text-[13px] font-extrabold ${cs.titleCls} mt-1 break-words">${escapeHtml(item.title)}</div>
                   <div class="text-[10px] font-semibold text-zinc-400 mt-0.5">${escapeHtml(item.dateLabel)}${item.time ? ` · ${escapeHtml(item.time)}` : ''}</div>
                   ${item.memo ? `<div class="text-[11px] text-zinc-600 whitespace-pre-line mt-1.5 bg-zinc-50 rounded-xl px-2.5 py-1.5 leading-relaxed">${escapeHtml(item.memo)}</div>` : ''}
                 </div>
@@ -4532,7 +5323,8 @@
                   ${item.kind === 'daily' && item.date ? `<button type="button" data-tab-hist-jump="${item.date}" class="tab-hist-jump-btn px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[10px] font-bold tap-pop">이동</button>` : ''}
                 </div>
               </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
       `).join('') : `
@@ -4567,13 +5359,19 @@
           </div>
         </div>
 
-        <!-- Filters -->
+        <!-- Filters & Category Color Legend -->
         <div class="card p-3 space-y-2.5">
           <div class="grid grid-cols-3 gap-1.5 bg-zinc-100 p-1 rounded-xl">
             ${kindBtns.map(b => `<button type="button" data-thkind="${b.id}" class="thkind-btn py-1.5 rounded-lg text-[11px] font-extrabold transition ${historyKindFilter === b.id ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500'}">${b.label}</button>`).join('')}
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            ${catBtns.map(b => `<button type="button" data-thcat="${b.id}" class="thcat-btn px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition ${historyCatFilter === b.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-zinc-600 border-zinc-200'}">${b.label}</button>`).join('')}
+            ${catBtns.map(b => `<button type="button" data-thcat="${b.id}" class="thcat-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition ${historyCatFilter === b.id ? b.activeCls : 'bg-white text-zinc-700 border-zinc-200'}">${b.dotCls && historyCatFilter !== b.id ? `<span class="w-2 h-2 rounded-full ${b.dotCls}"></span>` : ''}${b.label}</button>`).join('')}
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-zinc-100 text-[10px] font-extrabold">
+            <span class="inline-flex items-center gap-1 text-[#C2410C]"><span class="w-2 h-2 rounded-full bg-[#EA580C]"></span>일정·약속</span>
+            <span class="inline-flex items-center gap-1 text-[#0052CC]"><span class="w-2 h-2 rounded-full bg-[#0061EF]"></span>공부</span>
+            <span class="inline-flex items-center gap-1 text-[#6D28D9]"><span class="w-2 h-2 rounded-full bg-[#7C3AED]"></span>자격증</span>
+            <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-2 h-2 rounded-full bg-[#059669]"></span>운동</span>
           </div>
         </div>
 
