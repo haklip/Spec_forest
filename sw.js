@@ -1,5 +1,5 @@
 // SPEC FOREST v5.9 Service Worker (Network-First HTML + Safe Static Cache)
-const CACHE_NAME = 'spec-forest-pwa-v5-15';
+const CACHE_NAME = 'spec-forest-pwa-v5-16';
 const CORE_ASSETS = [
   './',
   './index.html',
